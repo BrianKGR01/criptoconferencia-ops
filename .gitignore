@@ -1,0 +1,28 @@
+# Dependencias y build
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+
+# Variables de entorno y secretos (REPO PÚBLICO: NUNCA subir secretos ni listas reales)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Datos operativos sensibles locales
+*.csv
+*.xlsx
+!docs/**
+
+# Logs y caches
+*.log
+.vercel/
+.turbo/
+.DS_Store
+Thumbs.db
+playwright-report/
+test-results/
