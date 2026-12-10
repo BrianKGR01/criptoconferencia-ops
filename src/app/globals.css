@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   Design System Tokens — Cripto Conferencia 2026 Ops (Summit Dark & Light)
+   Fuente de verdad: docs/02-design-system.md
+   ============================================================================ */
+:root {
+  /* Identidad invariante */
+  --brand-midnight: #090F24;
+  --brand-blue: #0F468C;
+  --brand-cobalt: #2563EB;
+  --brand-sky: #4FA8FF;
+  --brand-cyan: #22D3EE;
+  --brand-cyan-ink: #0284C7;
+  --brand-amber: #F58220;
+  --brand-gradient: linear-gradient(90deg, #0F468C 0%, #2563EB 38%, #22D3EE 74%, #F58220 100%);
+
+  /* Paleta células Z1–Z8 */
+  --zone-z1: #F58220;
+  --zone-z2: #6366F1;
+  --zone-z3: #FB923C;
+  --zone-z4: #EF4444;
+  --zone-z5: #10B981;
+  --zone-z6: #EC4899;
+  --zone-z7: #22D3EE;
+  --zone-z8: #38BDF8;
+
+  /* Radios */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 9999px;
+
+  /* Modo Dark (Default) */
+  --bg-canvas: #070B1A;
+  --bg-surface: #0E1630;
+  --bg-elevated: #152042;
+  --border-subtle: rgba(79, 168, 255, 0.18);
+  --border-strong: rgba(79, 168, 255, 0.42);
+  --text-primary: #F8FAFC;
+  --text-secondary: #9FB2D4;
+  --text-muted: #64748B;
+  --accent-primary: #3B82F6;
+  --accent-primary-fg: #FFFFFF;
+  --accent-live: #22D3EE;
+  --accent-warn: #F58220;
+  --accent-warn-fg: #090F24;
+  --status-ok: #10B981;
+  --status-danger: #EF4444;
+  --status-out: #F59E0B;
+  --shadow-card: 0 10px 30px rgba(3, 6, 18, 0.45);
+}
+
+[data-theme="light"] {
+  --bg-canvas: #F4F7FC;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #EEF3FB;
+  --border-subtle: #D9E2F1;
+  --border-strong: #B6C6E0;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --accent-primary: #0F468C;
+  --accent-primary-fg: #FFFFFF;
+  --accent-live: #0284C7;
+  --accent-warn: #D96B0B;
+  --accent-warn-fg: #FFFFFF;
+  --status-ok: #059669;
+  --status-danger: #DC2626;
+  --status-out: #D97706;
+  --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-body), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.summit-bar {
+  height: 3px;
+  width: 100%;
+  background: var(--brand-gradient);
+}
+
+.surface-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.elevated-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+/* Logos adaptativos según tema */
+.logo-for-dark {
+  display: block;
+}
+.logo-for-light {
+  display: none;
+}
+[data-theme="light"] .logo-for-dark {
+  display: none;
+}
+[data-theme="light"] .logo-for-light {
+  display: block;
+}
+
+@keyframes summit-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(1.18); }
+}
+
+.live-dot {
+  animation: summit-pulse 1.8s ease-in-out infinite;
+}

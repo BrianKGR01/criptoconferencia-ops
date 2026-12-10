@@ -1,0 +1,25 @@
+{
+  "name": "Cripto Conferencia 2026 — Ops",
+  "short_name": "CriptoOps",
+  "description": "Coordinación operativa en vivo de voluntarios, mapa del Pabellón Brasil y gestión de incidentes — Cripto Conferencia 2026.",
+  "lang": "es-BO",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070B1A",
+  "theme_color": "#090F24",
+  "icons": [
+    {
+      "src": "/icons/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

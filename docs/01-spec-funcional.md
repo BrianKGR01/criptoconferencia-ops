@@ -32,24 +32,24 @@ Centralizar en una sola aplicación web **Mobile-First e instalable (PWA)** toda
 
 ## 3. Casos de Uso (`CU-`) y Flujos
 
-### `CU-01`: Autenticación con Google (1er ingreso), Onboarding PIN y Re-ingreso Táctil
+### `CU-01`: Autenticación por Lista Blanca (1er ingreso Onboarding PIN) y Re-ingreso Táctil
 - **Actores:** Voluntario, Capitán, Marketing, Admin.
-- **Flujo A — Primer ingreso (Google OAuth):**
-  1. En la pantalla de acceso se muestra el **panel táctil de PIN** arriba y, abajo, el botón prominente **"¿Ingresando por primera vez? Autentícate con Google"**.
-  2. El usuario toca el botón de Google y completa OAuth.
-  3. El servidor valida que el correo verificado por Google exista en la **Lista Blanca** (`whitelist_emails`) y esté activo.
-     - *Alternativa (correo no autorizado):* Cierra sesión OAuth, registra intento fallido (`RN-03`) y muestra mensaje claro: *"Tu correo no está habilitado. Contacta a Kevin para tu alta."*
-  4. Si es primer ingreso (`onboarding_completed = false`), pasa a pantalla de configuración rápida:
+- **Nota de alcance (`DP-02` actualizada 2026-12-10):** Por velocidad operativa rumbo al sábado 12, se difiere Google OAuth (`[–]`); el acceso se valida directamente contra la **Lista Blanca de correos** cargada por el Admin + **Nickname y PIN de 6 dígitos** respaldado por Supabase Auth.
+- **Flujo A — Primer ingreso (Correo en Lista Blanca → Onboarding):**
+  1. El voluntario ingresa su **correo autorizado** en la pantalla de acceso y pulsa **"Continuar"**.
+  2. El servidor verifica el bloqueo por intentos (`RN-03`) y valida que el correo exista y esté activo en `whitelist_entries`.
+     - *Alternativa (correo no autorizado):* Registra intento fallido (`RN-03`) y muestra mensaje claro: *"Tu correo no está habilitado. Contacta a Kevin para tu alta."*
+  3. Si es primer ingreso (`onboarding_completed = false`), el teclado táctil pasa directamente al modo **Crear cuenta rápida**:
      - Define **Nickname** único (ej. `@carla_z3`).
-     - Crea su **PIN de 6 dígitos** (en teclado táctil) y lo confirma.
-     - *(Opcional en el mismo paso)* Permite activar notificaciones **Web Push** y confirmar restricciones alimentarias (`Dieta`).
-  5. Guarda hash seguro del PIN en servidor, activa sesión persistente y redirige al Dashboard según su rol.
+     - Crea su **PIN de 6 dígitos** en el teclado táctil y lo confirma.
+     - *(Opcional)* Permite confirmar restricciones alimentarias (`Dieta`).
+  4. El servidor crea/sincroniza el usuario en Supabase Auth + `profiles`, guarda hash `scrypt` del PIN en `user_pins`, emite sesión persistente `HttpOnly` y redirige al Dashboard según su rol.
 - **Flujo B — Re-ingreso rápido (Correo + PIN 6 dígitos):**
   1. El usuario ingresa su correo autorizado (o lo conserva recordado localmente en su dispositivo) y marca su **PIN de 6 dígitos** en el teclado táctil.
   2. El servidor verifica el bloqueo por intentos (`RN-03`) y valida el hash del PIN.
-  3. Si es válido, emite sesión persistente y entra al Dashboard.
+  3. Si es válido, limpia el contador de fallos, emite sesión persistente y entra al Dashboard.
 - **Flujo C — Olvido de PIN:**
-  1. El usuario puede re-autenticarse con Google para restablecer su PIN, o pedir a un **Admin** que pulse **"Resetear PIN"** desde el panel (lo devuelve a estado de creación de PIN en su próximo ingreso con Google).
+  1. El usuario solicita a un **Admin** pulsar **"Resetear PIN"** desde el panel (invalida el PIN y lo devuelve al Flujo A de creación de PIN sin borrar sus tareas ni historial).
 
 ### `CU-02`: Gestión de Presencia del Voluntario (Dentro vs. Fuera de Fexpocruz)
 - **Actores:** Todos los usuarios autenticados; Admin (puede modificar a terceros).
@@ -143,7 +143,7 @@ Centralizar en una sola aplicación web **Mobile-First e instalable (PWA)** toda
 | ID | Regla de Negocio |
 | :--- | :--- |
 | `RN-01` | **Solo Lista Blanca:** Ningún correo fuera de la lista blanca precargada por un Admin puede crear perfil ni acceder a datos operativos. |
-| `RN-02` | **Google obligatorio en 1er ingreso:** La creación inicial de Nickname y PIN de 6 dígitos requiere haber verificado identidad mediante Google OAuth con un correo en lista blanca. |
+| `RN-02` | **Onboarding único por Lista Blanca:** Un correo autorizado en `whitelist_entries` crea su Nickname y PIN de 6 dígitos en su primer ingreso; una vez configurado el PIN, solo puede ingresar con PIN salvo que un Admin ejecute Reset PIN. *(Google OAuth diferido a mejora futura opcional).* |
 | `RN-03` | **Bloqueo anti-fuerza bruta (3 intentos / 3 minutos):** Tras **3 intentos fallidos consecutivos** (correo no autorizado en Google/PIN o PIN incorrecto desde un mismo dispositivo/IP/correo), el sistema bloquea nuevos intentos durante **3 minutos exactos (180 s)** con contador regresivo. |
 | `RN-04` | **Credenciales oficiales:** En toda la app, **solo VIP / Speakers / Sponsors** usan **Manilla VIP**; **Talleres** y **General** usan **Gafete**; Staff usa **Polera + Gafete Oficial**. |
 | `RN-05` | **Persistencia de alertas:** Una alerta **nunca** se cierra automáticamente cuando un voluntario responde *"Ya voy"*. Solo pasa a `resuelta` por acción explícita de su **creador** o de un **Admin**. |
@@ -211,7 +211,7 @@ stateDiagram-v2
 
 - **`CA-01.1`:** Un correo no registrado en la lista blanca no puede completar el ingreso con Google ni con PIN y recibe el mensaje de contactar a Kevin.
 - **`CA-01.2`:** Al fallar 3 intentos consecutivos (con correos distintos o PIN erróneo), el 4º intento es rechazado por servidor durante 180 segundos mostrando temporizador en pantalla.
-- **`CA-01.3`:** Tras autenticarse con Google por primera vez, el voluntario define su Nickname + PIN de 6 dígitos y en un navegador/sesión nueva puede volver a entrar usando Correo + PIN.
+- **`CA-01.3`:** Un correo en lista blanca completa su primer ingreso creando Nickname + PIN de 6 dígitos y, al cerrar sesión o entrar en otro navegador, vuelve a acceder usando Correo + PIN.
 - **`CA-02.1`:** Cambiar el estado de presencia a `fuera_otro` sin escribir motivo está bloqueado en UI y en API/BD; al incluir motivo, el panel Admin refleja inmediatamente que el voluntario está fuera y el motivo.
 - **`CA-02.2`:** El Admin puede cambiar el estado de cualquier voluntario manualmente y ese cambio se refleja en tiempo real en la sesión del voluntario.
 - **`CA-03.1`:** Cuando un Admin lanza una alerta con ubicación ("Necesito 2 personas en Z1"), los destinatarios la ven en <2 segundos sin recargar, con señal sonora/vibración (y Web Push si tienen permiso).
