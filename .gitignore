@@ -20,6 +20,7 @@ coverage/
 
 # Logs y caches
 *.log
+*.tsbuildinfo
 .vercel/
 .turbo/
 .DS_Store
