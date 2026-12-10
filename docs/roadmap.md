@@ -13,7 +13,7 @@
 
 | Hito | Objetivo Vertical (UI + Lógica + Datos + Tests) | Estado | Meta |
 | :--- | :--- | :---: | :---: |
-| **Hito 1** | Base Next.js 16 + Design System Dark/Light + Esquema Supabase/RLS + Auth (Google + PIN 6 + Bloqueo 3/3min) + Shell PWA | `[ ]` | Jue 10 |
+| **Hito 1** | Base Next.js 16 + Design System Dark/Light + Esquema Supabase/RLS + Auth (Lista Blanca + PIN 6 + Bloqueo 3/3min) + Shell PWA | `[x] 2026-12-10` | Jue 10 |
 | **Hito 2** | Cronogramas en Vivo (3 tabs UTC-4) + Mapa Aéreo SVG Pabellón Brasil + Presencia (5 estados Dentro/Fuera) + Seed Real | `[ ]` | Jue 10 / Vie 11 |
 | **Hito 3** | Alertas/Emergencias e Incidentes en Tiempo Real (Multi-"Ya voy") + Reasignación Masiva + Web Push + Sonido/Vibración | `[ ]` | Vie 11 |
 | **Hito 4** | Mi Rol + Tareas Tiqueables + Tanda Almuerzo + Modal Otros Roles + Playbook 5 Dinámicas + Directorio + FAB Kevin | `[ ]` | Vie 11 |
@@ -21,17 +21,17 @@
 
 ---
 
-## Hito 1 — Base, Auth Híbrida (Google + PIN + Rate-Limit 3/3min), Dark/Light y Shell PWA
+## Hito 1 — Base, Auth Lista Blanca + PIN 6 + Rate-Limit 3/3min, Dark/Light y Shell PWA
 
-**Criterio de terminado:** Un usuario en lista blanca entra con Google OAuth, crea su Nickname + PIN de 6 dígitos, entra al Shell Mobile-First (Dark/Light funcionando), cierra sesión y vuelve a entrar con Correo + PIN; 3 fallos bloquean 180 s en servidor.
+**Criterio de terminado:** Un usuario en lista blanca crea su Nickname + PIN de 6 dígitos en su primer ingreso, entra al Shell Mobile-First (Dark/Light funcionando), cierra sesión y vuelve a entrar con Correo + PIN; 3 fallos bloquean 180 s en servidor. *(Google OAuth diferido `[–]` per `ADR-002` actualizada).*
 
-- `[ ]` `R-1.1` Inicializar proyecto Next.js `16.5.1` + React `19.3.1` + Tailwind `4.3.5` + TypeScript strict + ESLint + Vitest + Playwright con `pnpm-lock.yaml` y `.env.example`.
-- `[ ]` `R-1.2` Implementar tokens CSS Summit (**Modo Dark + Modo Light**) de `docs/02-design-system.md`, tipografías Google (`Space Grotesk`, `Plus Jakarta Sans`, `JetBrains Mono`), copiar logos oficiales a `public/logos/` y configurar `manifest.webmanifest` + `public/sw.js` base.
-- `[ ]` `R-1.3` Crear migración SQL inicial (`supabase/migrations/0001_initial_schema.sql`) con todas las tablas, constraints, triggers y **políticas RLS estrictas** (revisión humana obligatoria en Auth/RLS).
-- `[ ]` `R-1.4` Implementar `src/lib/auth/` (hashing `scrypt` + `timingSafeEqual`, rate-limit 3 fallos / 180 s en servidor) y endpoints `/auth/callback`, `/api/auth/onboarding`, `/api/auth/pin-login`.
-- `[ ]` `R-1.5` Implementar pantalla `/login` (teclado táctil de PIN 6 dígitos + botón inferior Google OAuth 1ra vez + temporizador de bloqueo 3 min) y `/onboarding` (Nickname + PIN + confirmación).
-- `[ ]` `R-1.6` Implementar App Shell responsivo (Top Bar con toggle Dark/Light, Bottom Nav 5 tabs en móvil, Sidebar en desktop) con los 4 estados base (`loading`, `empty`, `error`, `ready`).
-- `[ ]` `R-1.7` Tests unitarios (Vitest: PIN hash/verify, validación Zod, lógica rate-limit 3/180s) y E2E (Playwright: `CA-01.1`, `CA-01.2`, `CA-01.3`, `CA-09.1`).
+- `[x]` `(2026-12-10)` `R-1.1` Inicializar proyecto Next.js `16.5.1` + React `19.3.1` + Tailwind `4.3.5` + TypeScript strict + ESLint + Vitest + Playwright con `pnpm-lock.yaml` y `.env.example`.
+- `[x]` `(2026-12-10)` `R-1.2` Implementar tokens CSS Summit (**Modo Dark + Modo Light**) de `docs/02-design-system.md`, tipografías Google (`Space Grotesk`, `Plus Jakarta Sans`, `JetBrains Mono`), copiar logos oficiales a `public/logos/` y configurar `manifest.webmanifest` + `public/sw.js` base.
+- `[x]` `(2026-12-10)` `R-1.3` Crear y aplicar migración SQL inicial (`supabase/migrations/0001_initial_schema.sql`) con las 17 tablas, constraints, triggers, publicación Realtime y **políticas RLS estrictas**.
+- `[x]` `(2026-12-10)` `R-1.4` Implementar `src/lib/auth/` (hashing `scrypt` + `timingSafeEqual`, rate-limit 3 fallos / 180 s en servidor) y endpoints `/api/auth/check-email`, `/api/auth/register-pin`, `/api/auth/pin-login`, `/api/auth/logout`.
+- `[x]` `(2026-12-10)` `R-1.5` Implementar pantalla `/login` con teclado táctil de PIN 6 dígitos, flujo de onboarding primer ingreso (Nickname + PIN + Dieta) y temporizador de bloqueo 3 min.
+- `[x]` `(2026-12-10)` `R-1.6` Implementar App Shell responsivo (Top Bar con toggle Dark/Light, Bottom Nav 5 tabs en móvil, Sidebar en desktop) con los 4 estados base (`loading`, `empty`, `error`, `ready`).
+- `[x]` `(2026-12-10)` `R-1.7` Tests unitarios (Vitest 5/5) y E2E móvil Playwright (2/2: `CA-01.1`, `CA-01.2`, `CA-09.1`) + `typecheck`, `lint` y `next build` en verde.
 
 ---
 

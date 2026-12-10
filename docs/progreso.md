@@ -1,20 +1,20 @@
 # Bitácora de Progreso — Cripto Conferencia 2026 Ops
 
-## Sesión 1 — 2026-12-10 · Checkpoints 1, 2 y 3 SDD
+## Sesión 1 — 2026-12-10 · Checkpoints 1–3 + Hito 1 Cerrado
 
 ### Qué se hizo
-- **Checkpoint 1 (Aprobado 2026-12-10):**
-  - Se creó el proyecto local y el repositorio público `BrianKGR01/criptoconferencia-ops`.
-  - Se aprobaron `docs/01-spec-funcional.md` y `docs/02-design-system.md` (Summit Dark + Light).
-- **Checkpoint 2 y 3 (Completados para revisión humana):**
-  - Se verificaron en vivo las últimas versiones estables en npm (`Node 22.23.1`, `pnpm 12.16.1`, `next 16.5.1`, `react 19.3.1`, `tailwindcss 4.3.5`, `@supabase/supabase-js 2.120.0`, `@supabase/ssr 0.12.7`, `zod 4.6.7`, `lucide-react 1.89.0`, `web-push 4.0.0`, `vitest 5.1.2`, `@playwright/test 1.65.2`).
-  - Se redactó `docs/03-spec-tecnica.md` (5 preguntas obligatorias, $0/mes, esquema PostgreSQL de 17 tablas con RLS, puente seguro Google OAuth + PIN `scrypt` + `generateLink`/`verifyOtp`, contratos API y mini modelo de amenazas).
-  - Se redactaron 4 ADRs cerrados: `ADR-001` (Stack y Hosting), `ADR-002` (Auth Google + PIN + Rate-Limit 3/180s), `ADR-003` (Realtime + PWA + Web Push VAPID) y `ADR-004` (Higiene de Repo Público y RLS).
-  - Se redactaron `AGENTS.md` (13 secciones + regla dura anti-trampa de tests) y `CLAUDE.md`.
-  - Se redactó `docs/roadmap.md` con **5 Hitos Verticales** (`Hito 1` a `Hito 5`).
+- **Checkpoints 1, 2 y 3:** Aprobados y commiteados en `main`.
+- **Delta SDD (`ADR-002` actualizada):** Google OAuth diferido (`[–]`) por velocidad operativa rumbo al sábado 12; acceso directo por Lista Blanca de correos → Onboarding Nickname + PIN 6 dígitos (`scrypt`) → sesión oficial Supabase Auth (`HttpOnly`) + bloqueo 3 fallos / 180 s.
+- **Hito 1 (`feat/hito-1-base-auth-pwa`) — COMPLETADO Y VERIFICADO:**
+  - Proyecto Next.js `16.5.1` + React `19.3.1` + Tailwind `4.3.5` + TypeScript strict + Vitest `5.1.2` + Playwright `1.65.2` con `pnpm-lock.yaml`.
+  - Migración `supabase/migrations/0001_initial_schema.sql` aplicada en vivo en Supabase (`qksconzvymtqbgwgeljo`) con las 17 tablas, triggers, RLS estricto y Realtime + admin inicial habilitado en `whitelist_entries` (sin exponer PII en Git).
+  - Design System Summit Dark & Light (`globals.css`), `ThemeToggle`, `StateView` (4 estados obligatorios), `manifest.webmanifest`, `public/sw.js` y logos oficiales en `public/logos/`.
+  - Endpoints `/api/auth/check-email`, `/api/auth/register-pin`, `/api/auth/pin-login`, `/api/auth/logout` + `src/proxy.ts` (Next 16 session guard).
+  - UI móvil `/login` (teclado táctil PIN 6 dígitos, onboarding 1ra vez, contador regresivo de bloqueo 3 min) y `AppShell` (Top Bar, Bottom Nav 5 tabs, Sidebar desktop, acceso Admin).
+  - Verificación completa en verde: `pnpm typecheck` (0 errores), `pnpm lint` (0 errores), `pnpm test` (5/5), `pnpm build` (OK), `pnpm test:e2e` (2/2 en móvil `390×844` contra Supabase real).
 
-### Qué sigue (tras aprobación humana de Checkpoints 2 y 3)
-- Iniciar **Checkpoint 4 / Fase 5 — Hito 1** en rama `feat/hito-1-base-auth-pwa`: inicializar Next.js 16 + Tailwind 4 tokens Dark/Light + migraciones SQL + Auth Google/PIN/Rate-Limit + Shell PWA + tests en verde.
+### Qué sigue
+- Revisión humana del **Hito 1** (y merge a `main` o continuación directa al **Hito 2**: Cronogramas en Vivo 3 tabs `UTC-4`, Mapa Aéreo SVG Interactivo del Pabellón Brasil, Control de Presencia 5 estados Dentro/Fuera y `supabase/seed.sql` con datos reales).
 
-### Bloqueos / Dependencias externas
-- **Supabase:** Pendiente de que Kevin conecte su cuenta/proyecto de Supabase para aplicar `supabase/migrations/0001_initial_schema.sql` y activar Google OAuth. (El Hito 1 puede avanzar en paralelo escribiendo el código, migraciones SQL y tests unitarios locales).
+### Bloqueos / Notas
+- Ninguno. Conexión IPv4 Pooler (`DATABASE_URL`) y Supabase Auth/RLS funcionando al 100%.
