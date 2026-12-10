@@ -4,36 +4,46 @@ import {
   Bell,
   BookOpen,
   CalendarClock,
+  CheckCircle2,
   CheckSquare,
   LogOut,
   Map as MapIcon,
+  RefreshCw,
   Shield,
   Sparkles,
+  Wifi,
+  WifiOff,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { StateView } from '@/components/StateView';
+import { useMemo, useState } from 'react';
+import { ContactFab } from '@/components/ContactFab';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import type { UserProfile } from '@/lib/auth/session';
+import { AdminPanel } from '@/features/admin/AdminPanel';
+import { AlertsDrawer, LiveAlertAndReassignmentBanners } from '@/features/alerts/AlertsCenter';
+import { PushPrompt } from '@/features/alerts/PushPrompt';
+import { DirectoryView } from '@/features/directory/DirectoryView';
+import { PabellonMapView } from '@/features/map/PabellonMapView';
+import { MarketingView } from '@/features/marketing/MarketingView';
+import { useOps } from '@/features/ops/OpsProvider';
+import { PresenceSheet } from '@/features/presence/PresenceSheet';
+import { MyRoleView } from '@/features/roles/MyRoleView';
+import { ScheduleView } from '@/features/schedule/ScheduleView';
+import { PRESENCE_INFO } from '@/lib/presence/rules';
+import type { Profile, ScheduleTrack } from '@/lib/types/ops';
 
 type TabId = 'ahora' | 'mapa' | 'rol' | 'redes' | 'guia' | 'admin';
 
-const PRESENCE_META: Record<
-  UserProfile['presence_status'],
-  { label: string; dotVar: string }
-> = {
-  sin_llegar: { label: 'Sin llegar', dotVar: 'var(--text-muted)' },
-  en_puesto: { label: 'En puesto (Dentro)', dotVar: 'var(--status-ok)' },
-  en_movimiento: { label: 'En movimiento', dotVar: 'var(--accent-live)' },
-  en_almuerzo: { label: 'Almuerzo (Fuera)', dotVar: 'var(--status-out)' },
-  fuera_otro: { label: 'Fuera Fexpocruz', dotVar: 'var(--status-danger)' },
-};
-
-export function AppShell({ profile }: { profile: UserProfile }) {
+export function AppShell() {
   const router = useRouter();
-  const isMarketing = profile.role === 'marketing' || profile.zone_id === 'Z6';
+  const { me, alerts, reassignments, connectionState, refreshAll, setProfiles } = useOps();
+
+  const isMarketing = me.role === 'marketing' || me.zone_id === 'Z6';
   const [activeTab, setActiveTab] = useState<TabId>('ahora');
+  const [scheduleTrack, setScheduleTrack] = useState<ScheduleTrack>('staff');
+  const [presenceOpen, setPresenceOpen] = useState(false);
+  const [alertsOpen, setAlertsOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [checkingIn, setCheckingIn] = useState(false);
 
   const navItems: Array<{ id: TabId; label: string; icon: typeof CalendarClock }> = isMarketing
     ? [
@@ -51,13 +61,42 @@ export function AppShell({ profile }: { profile: UserProfile }) {
         { id: 'guia', label: 'Guía', icon: BookOpen },
       ];
 
-  const presence = PRESENCE_META[profile.presence_status];
+  const openAlertsCount = useMemo(() => {
+    const open = alerts.filter((a) => a.status !== 'resuelta').length;
+    const pendingReas = reassignments.filter((r) => r.user_id === me.id && !r.confirmed_at).length;
+    return open + pendingReas;
+  }, [alerts, reassignments, me.id]);
+
+  const presence = PRESENCE_INFO[me.presence_status];
+
+  async function handleQuickCheckIn() {
+    setCheckingIn(true);
+    try {
+      const res = await fetch('/api/presence', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'en_puesto', reason: '' }),
+      });
+      const data = await res.json();
+      if (res.ok && data.profile) {
+        const updated = data.profile as Profile;
+        setProfiles((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+      }
+    } finally {
+      setCheckingIn(false);
+    }
+  }
 
   async function handleLogout() {
     setLoggingOut(true);
     await fetch('/api/auth/logout', { method: 'POST' });
     router.replace('/login');
     router.refresh();
+  }
+
+  function handleJumpFromMap(tab: 'ahora' | 'redes' | 'guia', track?: ScheduleTrack) {
+    if (track) setScheduleTrack(track);
+    setActiveTab(tab);
   }
 
   return (
@@ -67,9 +106,17 @@ export function AppShell({ profile }: { profile: UserProfile }) {
         <div className="summit-bar" />
         <div className="flex items-center justify-between px-5 py-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logos/logo-dark.png" alt="Cripto Conferencia" className="logo-for-dark h-8 w-auto" />
+          <img
+            src="/logos/logo-dark.png"
+            alt="Cripto Conferencia"
+            className="logo-for-dark h-8 w-auto"
+          />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logos/logo-light.png" alt="Cripto Conferencia" className="logo-for-light h-8 w-auto" />
+          <img
+            src="/logos/logo-light.png"
+            alt="Cripto Conferencia"
+            className="logo-for-light h-8 w-auto"
+          />
         </div>
 
         <nav className="flex-1 space-y-1 px-3 py-2" aria-label="Navegación principal desktop">
@@ -93,7 +140,7 @@ export function AppShell({ profile }: { profile: UserProfile }) {
             );
           })}
 
-          {profile.role === 'admin' && (
+          {me.role === 'admin' && (
             <button
               type="button"
               onClick={() => setActiveTab('admin')}
@@ -113,10 +160,10 @@ export function AppShell({ profile }: { profile: UserProfile }) {
           <div className="mb-3 flex items-center justify-between">
             <div>
               <div className="font-display text-sm font-bold text-[var(--text-primary)]">
-                @{profile.nickname || 'staff'}
+                @{me.nickname || 'staff'}
               </div>
               <div className="font-mono-num text-[11px] uppercase text-[var(--text-muted)]">
-                {profile.role} · {profile.zone_id || 'Sin célula'}
+                {me.role} · {me.zone_id || 'Sin célula'} · {me.shift}
               </div>
             </div>
             <ThemeToggle />
@@ -138,27 +185,66 @@ export function AppShell({ profile }: { profile: UserProfile }) {
         <div className="summit-bar lg:hidden" />
 
         {/* Top Bar fija */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-4 backdrop-blur">
-          <div className="flex items-center gap-2.5">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-3 backdrop-blur sm:px-4">
+          <div className="flex min-w-0 items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logos/isotipo-dark.png" alt="Logo" className="logo-for-dark h-7 w-auto lg:hidden" />
+            <img
+              src="/logos/isotipo-dark.png"
+              alt="Logo"
+              className="logo-for-dark h-7 w-auto shrink-0 lg:hidden"
+            />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logos/isotipo-light.png" alt="Logo" className="logo-for-light h-7 w-auto lg:hidden" />
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)]">
+            <img
+              src="/logos/isotipo-light.png"
+              alt="Logo"
+              className="logo-for-light h-7 w-auto shrink-0 lg:hidden"
+            />
+            <button
+              type="button"
+              onClick={() => setPresenceOpen(true)}
+              aria-label="Cambiar mi estado de presencia"
+              className="inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-bold text-[var(--text-primary)] transition hover:border-[var(--accent-live)] cursor-pointer"
+            >
               <span
-                className="inline-block h-2 w-2 rounded-full"
-                style={{ backgroundColor: presence.dotVar }}
+                className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: presence.colorVar }}
               />
-              {presence.label}
+              <span className="truncate">{presence.shortLabel}</span>
+            </button>
+
+            <span
+              className={`hidden items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold sm:inline-flex ${
+                connectionState === 'live'
+                  ? 'text-[var(--status-ok)]'
+                  : connectionState === 'reconnecting'
+                    ? 'text-[var(--status-warn)]'
+                    : 'text-[var(--status-danger)]'
+              }`}
+              title="Estado de conexión Realtime"
+            >
+              {connectionState === 'offline' ? (
+                <WifiOff className="h-3 w-3" />
+              ) : (
+                <Wifi className="h-3 w-3" />
+              )}
+              {connectionState === 'live'
+                ? 'En vivo'
+                : connectionState === 'reconnecting'
+                  ? 'Reconectando...'
+                  : 'Sin señal'}
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            {profile.role === 'admin' && (
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {me.role === 'admin' && (
               <button
                 type="button"
                 onClick={() => setActiveTab('admin')}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent-warn)] px-3 text-xs font-bold text-[var(--accent-warn-fg)] lg:hidden cursor-pointer"
+                className={`inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-bold lg:hidden cursor-pointer ${
+                  activeTab === 'admin'
+                    ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
+                    : 'bg-[var(--accent-warn)] text-[var(--accent-warn-fg)]'
+                }`}
               >
                 <Shield className="h-3.5 w-3.5" />
                 Admin
@@ -166,10 +252,24 @@ export function AppShell({ profile }: { profile: UserProfile }) {
             )}
             <button
               type="button"
-              aria-label="Centro de alertas"
-              className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
+              onClick={() => void refreshAll()}
+              aria-label="Actualizar datos ahora"
+              className="hidden h-10 w-10 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] sm:inline-flex cursor-pointer"
+            >
+              <RefreshCw className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setAlertsOpen(true)}
+              aria-label="Abrir centro de alertas"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] cursor-pointer"
             >
               <Bell className="h-4 w-4" />
+              {openAlertsCount > 0 && (
+                <span className="font-mono-num absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--status-danger)] px-1 text-[10px] font-bold text-white">
+                  {openAlertsCount}
+                </span>
+              )}
             </button>
             <div className="lg:hidden">
               <ThemeToggle />
@@ -179,41 +279,53 @@ export function AppShell({ profile }: { profile: UserProfile }) {
               onClick={handleLogout}
               disabled={loggingOut}
               aria-label="Cerrar sesión"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] lg:hidden cursor-pointer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] lg:hidden cursor-pointer"
             >
               <LogOut className="h-4 w-4" />
             </button>
           </div>
         </header>
 
-        {/* Contenido */}
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-24 pt-5 lg:px-8 lg:pb-10">
-          <div className="surface-card mb-5 p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="font-mono-num text-[11px] font-bold uppercase tracking-wider text-[var(--accent-live)]">
-                  SESIÓN ACTIVA · PABELLÓN BRASIL · FEXPOCRUZ
+        {/* Contenido Principal */}
+        <main className="mx-auto w-full max-w-5xl flex-1 space-y-4 px-4 pb-24 pt-4 lg:px-8 lg:pb-10">
+          {/* Check-in rápido de 1 toque si aún está Sin llegar */}
+          {me.presence_status === 'sin_llegar' && (
+            <div className="surface-card flex flex-wrap items-center justify-between gap-2 border-[var(--accent-live)] p-3.5">
+              <div className="text-xs">
+                <div className="font-display text-sm font-bold text-[var(--text-primary)]">
+                  ¿Ya estás en el Pabellón Brasil?
                 </div>
-                <h1 className="font-display mt-1 text-xl font-bold text-[var(--text-primary)]">
-                  Bienvenido, @{profile.nickname || profile.full_name}
-                </h1>
-                <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
-                  Rol: <strong className="uppercase text-[var(--text-primary)]">{profile.role}</strong> · Célula:{' '}
-                  <strong className="text-[var(--text-primary)]">{profile.zone_id || 'Por asignar'}</strong> · Turno:{' '}
-                  <strong className="text-[var(--text-primary)]">{profile.shift}</strong>
+                <p className="text-[var(--text-secondary)]">
+                  Registra tu llegada en 1 toque para que coordinación te vea activo dentro de Fexpocruz.
                 </p>
               </div>
-              <span className="font-mono-num rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-1 text-xs font-semibold text-[var(--status-ok)]">
-                Hito 1 · Auth & Shell PWA OK
-              </span>
+              <button
+                type="button"
+                disabled={checkingIn}
+                onClick={() => void handleQuickCheckIn()}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--status-ok)] px-4 text-xs font-bold text-[var(--brand-midnight)] disabled:opacity-50 cursor-pointer"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                {checkingIn ? 'Registrando...' : 'Ya llegué · En puesto'}
+              </button>
             </div>
-          </div>
+          )}
 
-          <StateView
-            status="empty"
-            emptyTitle={`Módulo "${activeTab.toUpperCase()}" listo para el siguiente hito`}
-            emptyDescription="La sesión segura con Supabase Auth, RLS, teclado PIN de 6 dígitos, bloqueo 3/3 min y tema Summit Dark/Light ya están activos. En los Hitos 2–5 conectaremos Cronogramas, Mapa SVG, Presencia en vivo, Alertas/Reasignaciones y Panel Admin."
-          />
+          {/* Banners de alertas abiertas y reasignaciones pendientes */}
+          <LiveAlertAndReassignmentBanners onOpenAlertsDrawer={() => setAlertsOpen(true)} />
+
+          {/* Banner de activación Web Push */}
+          <PushPrompt />
+
+          {/* Vista activa */}
+          {activeTab === 'ahora' && (
+            <ScheduleView track={scheduleTrack} onTrackChange={setScheduleTrack} />
+          )}
+          {activeTab === 'mapa' && <PabellonMapView onJumpToTab={handleJumpFromMap} />}
+          {activeTab === 'rol' && <MyRoleView />}
+          {activeTab === 'redes' && <MarketingView />}
+          {activeTab === 'guia' && <DirectoryView />}
+          {activeTab === 'admin' && <AdminPanel />}
         </main>
       </div>
 
@@ -240,6 +352,11 @@ export function AppShell({ profile }: { profile: UserProfile }) {
           );
         })}
       </nav>
+
+      {/* Modales y FAB globales */}
+      <PresenceSheet open={presenceOpen} onClose={() => setPresenceOpen(false)} />
+      <AlertsDrawer open={alertsOpen} onClose={() => setAlertsOpen(false)} />
+      <ContactFab onOpenAlerts={() => setAlertsOpen(true)} />
     </div>
   );
 }
