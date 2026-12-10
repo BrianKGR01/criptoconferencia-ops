@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { NextResponse, type NextRequest } from 'next/server';
-import { hashPin, registerPinSchema } from '@/lib/auth/pin';
+import { computePinFingerprint, hashPin, registerPinSchema } from '@/lib/auth/pin';
 import { buildRateKeys, checkRateLimits, clearRateLimits, recordAuthFailure } from '@/lib/auth/rate-limit';
 import { mintSupabaseSession } from '@/lib/auth/session';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
@@ -143,11 +143,13 @@ export async function POST(req: NextRequest) {
 
   // 6. Guardar hash scrypt del PIN en tabla server-only
   const { hash, salt } = hashPin(pin);
+  const fingerprint = computePinFingerprint(pin);
   const { error: pinErr } = await admin.from('user_pins').upsert(
     {
       user_id: userId,
       pin_hash: hash,
       pin_salt: salt,
+      pin_fingerprint: fingerprint,
       reset_required: false,
       updated_at: new Date().toISOString(),
     },

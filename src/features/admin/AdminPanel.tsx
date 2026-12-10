@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   KeyRound,
   MailPlus,
+  Pencil,
   RefreshCw,
   Save,
   Settings,
@@ -21,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { StateView } from '@/components/StateView';
+import { AdminContentEditor } from '@/features/admin/AdminContentEditor';
 import { useOps } from '@/features/ops/OpsProvider';
 import { PRESENCE_INFO, PRESENCE_STATUSES } from '@/lib/presence/rules';
 import { formatRelativeTime } from '@/lib/time/bolivia';
@@ -33,7 +35,7 @@ import type {
   UserRole,
 } from '@/lib/types/ops';
 
-type AdminSubTab = 'operativo' | 'whitelist' | 'config';
+type AdminSubTab = 'operativo' | 'contenido' | 'whitelist' | 'config';
 
 interface WhitelistEntry {
   email: string;
@@ -209,11 +211,7 @@ export function AdminPanel() {
       setProfiles((prev) =>
         prev.map((p) =>
           selectedIds.includes(p.id)
-            ? {
-                ...p,
-                zone_id: targetZone,
-                shift: (targetShift as ShiftType) || p.shift,
-              }
+            ? { ...p, zone_id: targetZone, shift: (targetShift as ShiftType) || p.shift }
             : p
         )
       );
@@ -405,34 +403,44 @@ export function AdminPanel() {
   }
 
   return (
-    <div className="space-y-4">
-      {/* Header Admin */}
-      <div className="surface-card overflow-hidden">
-        <div className="summit-bar" />
-        <div className="flex flex-wrap items-center justify-between gap-2 p-4">
+    <div className="space-y-5">
+      {/* Header Admin + 4 Sub-tabs grandes incluyendo EDITAR CONTENIDO */}
+      <section className="brutal-box overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--border-ink)] bg-[var(--bg-elevated)] p-4">
           <div>
-            <div className="font-mono-num flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--accent-warn)]">
+            <div className="font-mono-num flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[var(--accent-warn)]">
               <Shield className="h-3.5 w-3.5" />
               CENTRO DE CONTROL · ADMINISTRACIÓN
             </div>
-            <h2 className="font-display mt-0.5 text-lg font-bold text-[var(--text-primary)]">
+            <h1 className="font-display mt-0.5 text-xl font-extrabold uppercase text-[var(--text-primary)]">
               Panel Operativo de Coordinación
-            </h2>
+            </h1>
           </div>
-          <button
-            type="button"
-            onClick={() => void refreshAll()}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-xs font-bold text-[var(--text-primary)] cursor-pointer"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Sincronizar
-          </button>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setSubTab('contenido')}
+              className="brutal-btn inline-flex min-h-10 items-center gap-1.5 bg-[var(--accent-warn)] px-4 text-xs font-black uppercase text-[var(--accent-warn-fg)] cursor-pointer"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              Editar Contenido y Fotos
+            </button>
+            <button
+              type="button"
+              onClick={() => void refreshAll()}
+              className="brutal-btn inline-flex min-h-10 items-center gap-1.5 bg-[var(--bg-surface)] px-3 text-xs font-extrabold uppercase text-[var(--text-primary)] cursor-pointer"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Sincronizar
+            </button>
+          </div>
         </div>
 
-        {/* Sub-tabs */}
-        <div className="grid grid-cols-3 gap-1 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1.5">
+        <div className="grid grid-cols-2 gap-2 bg-[var(--bg-canvas)] p-2 sm:grid-cols-4">
           {[
             { id: 'operativo' as const, label: 'Equipo y Turnos', icon: Users },
+            { id: 'contenido' as const, label: 'Editar Contenido', icon: Pencil },
             { id: 'whitelist' as const, label: 'Whitelist Correos', icon: MailPlus },
             { id: 'config' as const, label: 'Configuración', icon: Settings },
           ].map((t) => {
@@ -446,24 +454,24 @@ export function AdminPanel() {
                   setSubTab(t.id);
                   if (t.id === 'whitelist') void loadWhitelist();
                 }}
-                className={`flex min-h-10 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] px-2 text-xs font-bold transition cursor-pointer ${
+                className={`brutal-btn flex min-h-10 items-center justify-center gap-1.5 px-2 text-xs font-extrabold uppercase cursor-pointer ${
                   active
                     ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
+                    : 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">{t.label}</span>
               </button>
             );
           })}
         </div>
-      </div>
+      </section>
 
       {feedback && (
         <div
           role="status"
-          className={`rounded-[var(--radius-md)] border px-3.5 py-2.5 text-xs font-semibold ${
+          className={`border-2 px-4 py-2.5 text-xs font-extrabold ${
             feedback.kind === 'ok'
               ? 'border-[var(--status-ok)] bg-[var(--bg-surface)] text-[var(--status-ok)]'
               : 'border-[var(--status-danger)] bg-[var(--bg-surface)] text-[var(--status-danger)]'
@@ -473,54 +481,64 @@ export function AdminPanel() {
         </div>
       )}
 
-      {/* SUB-TAB 1: OPERATIVO LIVE + REASIGNACIÓN MASIVA */}
+      {/* SUB-TAB 2: EDITAR CONTENIDO + FOTOS SUPABASE STORAGE */}
+      {subTab === 'contenido' && <AdminContentEditor onFeedback={setFeedback} />}
+
+      {/* SUB-TAB 1: EQUIPO Y TURNOS EN VIVO */}
       {subTab === 'operativo' && (
-        <div className="space-y-4">
-          {/* KPIs */}
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            <div className="surface-card p-3">
-              <div className="text-[11px] text-[var(--text-muted)]">Staff / Check-in</div>
-              <div className="font-mono-num mt-0.5 text-xl font-bold text-[var(--text-primary)]">
+        <div className="space-y-5">
+          {/* KPIs en tira estructural (4 columnas) */}
+          <div className="brutal-box grid grid-cols-2 divide-x-2 divide-y-2 divide-[var(--border-ink)] overflow-hidden sm:grid-cols-4 sm:divide-y-0">
+            <div className="p-4">
+              <div className="font-mono-num text-[10px] font-extrabold uppercase text-[var(--text-muted)]">
+                Check-in Staff
+              </div>
+              <div className="font-mono-num mt-1 text-2xl font-black text-[var(--text-primary)]">
                 {kpis.arrived}/{kpis.total}
               </div>
-              <div className="text-[11px] text-[var(--status-ok)]">{kpis.inside} dentro ahora</div>
+              <div className="text-xs font-bold text-[var(--status-ok)]">{kpis.inside} dentro ahora</div>
             </div>
-            <div className="surface-card p-3">
-              <div className="text-[11px] text-[var(--text-muted)]">En almuerzo (Fuera)</div>
-              <div className="font-mono-num mt-0.5 text-xl font-bold text-[var(--status-out)]">
+            <div className="p-4">
+              <div className="font-mono-num text-[10px] font-extrabold uppercase text-[var(--text-muted)]">
+                En almuerzo (Fuera)
+              </div>
+              <div className="font-mono-num mt-1 text-2xl font-black text-[var(--status-out)]">
                 {kpis.lunch}
               </div>
-              <div className="text-[11px] text-[var(--text-secondary)]">Restaurante aliado</div>
+              <div className="text-xs text-[var(--text-secondary)]">Restaurante aliado</div>
             </div>
-            <div className="surface-card p-3">
-              <div className="text-[11px] text-[var(--text-muted)]">Fuera (Otro motivo)</div>
-              <div className="font-mono-num mt-0.5 text-xl font-bold text-[var(--status-danger)]">
+            <div className="p-4">
+              <div className="font-mono-num text-[10px] font-extrabold uppercase text-[var(--text-muted)]">
+                Fuera (Otro motivo)
+              </div>
+              <div className="font-mono-num mt-1 text-2xl font-black text-[var(--status-danger)]">
                 {kpis.outside.length}
               </div>
-              <div className="truncate text-[11px] text-[var(--text-secondary)]">
+              <div className="truncate text-xs text-[var(--text-secondary)]">
                 {kpis.outside[0]?.presence_reason || 'Ninguno fuera'}
               </div>
             </div>
-            <div className="surface-card p-3">
-              <div className="text-[11px] text-[var(--text-muted)]">Alertas abiertas</div>
-              <div className="font-mono-num mt-0.5 text-xl font-bold text-[var(--accent-warn)]">
+            <div className="p-4">
+              <div className="font-mono-num text-[10px] font-extrabold uppercase text-[var(--text-muted)]">
+                Alertas abiertas
+              </div>
+              <div className="font-mono-num mt-1 text-2xl font-black text-[var(--accent-warn)]">
                 {kpis.openAlerts}
               </div>
-              <div className="text-[11px] text-[var(--text-secondary)]">En vivo</div>
+              <div className="text-xs text-[var(--text-secondary)]">Tiempo real</div>
             </div>
           </div>
 
-          {/* Alerta visual si hay alguien fuera_otro */}
           {kpis.outside.length > 0 && (
-            <div className="rounded-[var(--radius-md)] border border-[var(--status-danger)] bg-[var(--bg-surface)] p-3 text-xs">
-              <div className="font-bold text-[var(--status-danger)]">
+            <div className="brutal-box border-[var(--status-danger)] bg-[var(--bg-elevated)] p-3.5 text-xs">
+              <div className="font-mono-num font-black uppercase text-[var(--status-danger)]">
                 <AlertTriangle className="mr-1 inline h-4 w-4" />
-                Voluntarios marcados &quot;Fuera de Fexpocruz (Otro)&quot;:
+                Voluntarios fuera de Fexpocruz ahora:
               </div>
               <ul className="mt-1.5 space-y-1 text-[var(--text-primary)]">
                 {kpis.outside.map((p) => (
                   <li key={p.id}>
-                    <strong>@{p.nickname || p.full_name}</strong> ({p.zone_id || 'Sin célula'}):{' '}
+                    <strong>@{p.nickname || p.full_name}</strong> ({p.zone_id || 'Sin área'}):{' '}
                     {p.presence_reason || 'Sin motivo'}
                   </li>
                 ))}
@@ -528,40 +546,40 @@ export function AdminPanel() {
             </div>
           )}
 
-          {/* Avance Checklist por Célula */}
-          <div className="surface-card p-4">
-            <div className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-              Cumplimiento de Tareas por Célula (Z1–Z8)
+          {/* Cumplimiento por Área (Z1–Z8) */}
+          <div className="brutal-box p-4">
+            <div className="mb-3 font-mono-num text-xs font-black uppercase tracking-wider text-[var(--text-secondary)]">
+              Cumplimiento de Tareas por Área (Z1–Z8) · Toca para filtrar
             </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
               {zoneProgress.map(({ zone, staffCount, pct }) => (
                 <button
                   key={zone.id}
                   type="button"
                   onClick={() => setZoneFilter(zoneFilter === zone.id ? 'ALL' : zone.id)}
-                  className={`rounded-[var(--radius-sm)] border p-2.5 text-left transition cursor-pointer ${
+                  className={`brutal-btn p-2.5 text-left cursor-pointer ${
                     zoneFilter === zone.id
-                      ? 'border-[var(--accent-live)] bg-[var(--bg-elevated)]'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]'
+                      ? 'bg-[var(--bg-elevated)]'
+                      : 'bg-[var(--bg-canvas)]'
                   }`}
                 >
                   <div className="flex items-center justify-between">
                     <span
-                      className="font-mono-num rounded px-1.5 py-0.5 text-[10px] font-bold text-[var(--brand-midnight)]"
+                      className="brutal-stamp px-1.5 py-0.5 text-[10px] font-black text-[#090F24]"
                       style={{ backgroundColor: zone.color_hex }}
                     >
                       {zone.id}
                     </span>
-                    <span className="font-mono-num text-[11px] font-bold text-[var(--text-primary)]">
+                    <span className="font-mono-num text-xs font-black text-[var(--text-primary)]">
                       {pct}%
                     </span>
                   </div>
-                  <div className="mt-1 truncate text-[11px] font-semibold text-[var(--text-primary)]">
+                  <div className="mt-1.5 truncate text-[11px] font-bold text-[var(--text-primary)]">
                     {staffCount} pers.
                   </div>
-                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-surface)]">
+                  <div className="mt-1.5 h-2 w-full border border-[var(--border-ink)] bg-[var(--bg-surface)]">
                     <div
-                      className="h-full rounded-full"
+                      className="h-full"
                       style={{ width: `${pct}%`, backgroundColor: zone.color_hex }}
                     />
                   </div>
@@ -570,15 +588,15 @@ export function AdminPanel() {
             </div>
           </div>
 
-          {/* Barra de Reasignación Masiva (1 o N voluntarios) */}
-          <div className="surface-card border-[var(--accent-primary)] p-4">
+          {/* Barra de Reasignación Masiva */}
+          <div className="brutal-box border-[var(--accent-primary)] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-primary)]">
+              <div className="flex items-center gap-2 font-mono-num text-xs font-black uppercase text-[var(--text-primary)]">
                 <ArrowRightLeft className="h-4 w-4 text-[var(--accent-live)]" />
                 Reasignación Masiva de Puestos / Turnos
               </div>
-              <span className="font-mono-num rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--accent-live)]">
-                {selectedIds.length} seleccionado(s)
+              <span className="brutal-stamp bg-[var(--accent-primary)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--accent-primary-fg)]">
+                {selectedIds.length} SELECCIONADO(S)
               </span>
             </div>
 
@@ -586,8 +604,8 @@ export function AdminPanel() {
               <select
                 value={targetZone}
                 onChange={(e) => setTargetZone(e.target.value)}
-                aria-label="Célula destino"
-                className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs font-semibold text-[var(--text-primary)]"
+                aria-label="Área destino"
+                className="min-h-11 border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-3 text-xs font-bold text-[var(--text-primary)]"
               >
                 {zones.map((z) => (
                   <option key={z.id} value={z.id}>
@@ -600,7 +618,7 @@ export function AdminPanel() {
                 value={targetShift}
                 onChange={(e) => setTargetShift(e.target.value)}
                 aria-label="Turno destino"
-                className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs font-semibold text-[var(--text-primary)]"
+                className="min-h-11 border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-3 text-xs font-bold text-[var(--text-primary)]"
               >
                 <option value="">Mantener turno actual</option>
                 <option value="AM">Turno AM</option>
@@ -614,40 +632,40 @@ export function AdminPanel() {
                 value={reassignNote}
                 onChange={(e) => setReassignNote(e.target.value)}
                 placeholder="Nota breve (ej. Rebalanceo 10:15)"
-                className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
+                className="min-h-11 border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
               />
 
               <button
                 type="button"
                 disabled={selectedIds.length === 0 || reassignBusy}
                 onClick={() => void executeBulkReassign()}
-                className="min-h-11 rounded-[var(--radius-sm)] bg-[var(--accent-primary)] px-3 text-xs font-bold text-[var(--accent-primary-fg)] disabled:opacity-40 cursor-pointer"
+                className="brutal-btn min-h-11 bg-[var(--accent-primary)] px-3 text-xs font-extrabold uppercase text-[var(--accent-primary-fg)] disabled:opacity-40 cursor-pointer"
               >
                 {reassignBusy ? 'Moviendo...' : `Reasignar (${selectedIds.length})`}
               </button>
             </div>
           </div>
 
-          {/* Matriz de Voluntarios */}
-          <div className="surface-card p-4">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="text-sm font-bold text-[var(--text-primary)]">
-                Voluntarios Activos ({filteredProfiles.length})
+          {/* Lista tabular de voluntarios */}
+          <div className="brutal-box overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--border-ink)] bg-[var(--bg-elevated)] px-4 py-3">
+              <div className="font-display text-sm font-extrabold uppercase text-[var(--text-primary)]">
+                Equipo Activo ({filteredProfiles.length})
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {[
                   { id: 'ALL', label: 'Todos' },
                   { id: 'OUT', label: 'Fuera / Almuerzo' },
-                  { id: 'NONE', label: 'Sin célula' },
+                  { id: 'NONE', label: 'Sin área' },
                 ].map((f) => (
                   <button
                     key={f.id}
                     type="button"
                     onClick={() => setZoneFilter(f.id)}
-                    className={`min-h-8 rounded-full px-2.5 text-[11px] font-bold cursor-pointer ${
+                    className={`brutal-btn min-h-8 px-2.5 text-[11px] font-extrabold uppercase cursor-pointer ${
                       zoneFilter === f.id
                         ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
-                        : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
                     }`}
                   >
                     {f.label}
@@ -656,7 +674,7 @@ export function AdminPanel() {
               </div>
             </div>
 
-            <div className="space-y-2">
+            <div className="divide-y-2 divide-[var(--border-subtle)]">
               {filteredProfiles.map((p) => {
                 const checked = selectedIds.includes(p.id);
                 const info = PRESENCE_INFO[p.presence_status];
@@ -664,14 +682,10 @@ export function AdminPanel() {
                 return (
                   <div
                     key={p.id}
-                    className={`rounded-[var(--radius-md)] border p-3 transition ${
-                      checked
-                        ? 'border-[var(--accent-live)] bg-[var(--bg-elevated)]'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]'
-                    }`}
+                    className={`p-3.5 ${checked ? 'bg-[var(--bg-elevated)]' : 'bg-[var(--bg-surface)]'}`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <label className="flex items-center gap-2.5 cursor-pointer">
+                      <label className="flex items-center gap-3 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={checked}
@@ -680,36 +694,36 @@ export function AdminPanel() {
                         />
                         <div>
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-sm font-bold text-[var(--text-primary)]">
+                            <span className="text-sm font-extrabold text-[var(--text-primary)]">
                               @{p.nickname || p.full_name}
                             </span>
-                            <span className="font-mono-num rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--text-secondary)]">
-                              {p.zone_id || 'N/A'} · {p.shift}
+                            <span className="brutal-stamp bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[10px] font-extrabold uppercase">
+                              {p.zone_id || 'SIN ÁREA'} · {p.shift}
                             </span>
-                            <span className="font-mono-num rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[var(--accent-live)]">
+                            <span className="brutal-stamp bg-[var(--bg-canvas)] px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-[var(--accent-live)]">
                               {p.role}
                             </span>
                             {p.is_ticketeg_trained && (
-                              <span className="rounded bg-[var(--accent-primary)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--accent-primary-fg)]">
-                                Ticketeg
+                              <span className="brutal-stamp bg-[var(--accent-primary)] px-1.5 py-0.5 text-[10px] font-extrabold text-[var(--accent-primary-fg)]">
+                                TICKETEG
                               </span>
                             )}
                             {p.has_car && (
-                              <span className="inline-flex items-center gap-0.5 rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10px] text-[var(--text-secondary)]">
-                                <Car className="h-3 w-3" /> Auto
+                              <span className="brutal-stamp inline-flex items-center gap-0.5 bg-[var(--bg-canvas)] px-1.5 py-0.5 text-[10px] font-bold">
+                                <Car className="h-3 w-3" /> AUTO
                               </span>
                             )}
                           </div>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-secondary)]">
-                            <span className="inline-flex items-center gap-1 font-semibold">
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
+                            <span className="inline-flex items-center gap-1.5 font-bold">
                               <span
-                                className="inline-block h-2 w-2 rounded-full"
+                                className="inline-block h-2.5 w-2.5 border border-[#090F24]"
                                 style={{ backgroundColor: info.colorVar }}
                               />
                               {info.label}
                             </span>
                             {p.presence_reason && (
-                              <span className="text-[var(--status-danger)]">
+                              <span className="font-bold text-[var(--status-danger)]">
                                 ({p.presence_reason})
                               </span>
                             )}
@@ -731,7 +745,7 @@ export function AdminPanel() {
                             setOverrideStatus(p.presence_status);
                             setOverrideReason(p.presence_reason || '');
                           }}
-                          className="min-h-9 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-[11px] font-bold text-[var(--text-primary)] cursor-pointer"
+                          className="brutal-btn min-h-9 bg-[var(--bg-elevated)] px-3 text-[11px] font-extrabold uppercase text-[var(--text-primary)] cursor-pointer"
                         >
                           Estado
                         </button>
@@ -739,8 +753,7 @@ export function AdminPanel() {
                           type="button"
                           disabled={busyActionId === p.id}
                           onClick={() => void handleResetPin(p.id, `@${p.nickname || p.full_name}`)}
-                          title="Resetear PIN de 6 dígitos"
-                          className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 text-[11px] font-bold text-[var(--text-secondary)] hover:text-[var(--accent-warn)] cursor-pointer"
+                          className="brutal-btn inline-flex min-h-9 items-center gap-1 bg-[var(--bg-elevated)] px-3 text-[11px] font-extrabold uppercase text-[var(--text-primary)] hover:bg-[var(--accent-warn)] hover:text-[var(--accent-warn-fg)] cursor-pointer"
                         >
                           <KeyRound className="h-3 w-3" />
                           Reset PIN
@@ -749,12 +762,12 @@ export function AdminPanel() {
                     </div>
 
                     {isEditingPresence && (
-                      <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-2.5">
+                      <div className="mt-3 flex flex-wrap items-center gap-2 border-t-2 border-[var(--border-subtle)] pt-3">
                         <select
                           value={overrideStatus}
                           onChange={(e) => setOverrideStatus(e.target.value as PresenceStatus)}
                           aria-label="Nuevo estado manual"
-                          className="min-h-9 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs text-[var(--text-primary)]"
+                          className="min-h-9 border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-2 text-xs font-bold text-[var(--text-primary)]"
                         >
                           {PRESENCE_STATUSES.map((st) => (
                             <option key={st} value={st}>
@@ -768,14 +781,14 @@ export function AdminPanel() {
                             value={overrideReason}
                             onChange={(e) => setOverrideReason(e.target.value)}
                             placeholder="Motivo de salida"
-                            className="min-h-9 flex-1 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 text-xs text-[var(--text-primary)]"
+                            className="min-h-9 flex-1 border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-2 text-xs text-[var(--text-primary)]"
                           />
                         )}
                         <button
                           type="button"
                           disabled={busyActionId === p.id}
                           onClick={() => void savePresenceOverride(p.id)}
-                          className="min-h-9 rounded-[var(--radius-sm)] bg-[var(--accent-primary)] px-3 text-xs font-bold text-[var(--accent-primary-fg)] cursor-pointer"
+                          className="brutal-btn min-h-9 bg-[var(--accent-primary)] px-3 text-xs font-extrabold uppercase text-[var(--accent-primary-fg)] cursor-pointer"
                         >
                           Guardar
                         </button>
@@ -787,20 +800,16 @@ export function AdminPanel() {
             </div>
           </div>
 
-          {/* Historial de Reasignaciones + Confirmación */}
           {reassignments.length > 0 && (
-            <div className="surface-card p-4">
-              <div className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            <div className="brutal-box p-4">
+              <div className="mb-2 font-mono-num text-xs font-black uppercase text-[var(--text-secondary)]">
                 Últimas Reasignaciones (Confirmación de lectura)
               </div>
-              <div className="space-y-1.5 text-xs">
+              <div className="divide-y divide-[var(--border-subtle)] text-xs">
                 {reassignments.slice(0, 10).map((r) => {
                   const target = profiles.find((p) => p.id === r.user_id);
                   return (
-                    <div
-                      key={r.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] bg-[var(--bg-canvas)] px-3 py-2"
-                    >
+                    <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                       <div>
                         <strong className="text-[var(--text-primary)]">
                           @{target?.nickname || target?.full_name || 'Voluntario'}
@@ -808,14 +817,12 @@ export function AdminPanel() {
                         <span className="text-[var(--text-secondary)]">
                           {r.from_zone_id || '—'} → <strong>{r.to_zone_id}</strong> ({r.to_shift})
                         </span>
-                        {r.note && (
-                          <span className="ml-1.5 text-[var(--text-muted)]">· {r.note}</span>
-                        )}
+                        {r.note && <span className="ml-1.5 text-[var(--text-muted)]">· {r.note}</span>}
                       </div>
                       <span
-                        className={`font-mono-num inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        className={`brutal-stamp inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-extrabold uppercase ${
                           r.confirmed_at
-                            ? 'bg-[var(--bg-elevated)] text-[var(--status-ok)]'
+                            ? 'bg-[var(--status-ok)] text-[#090F24]'
                             : 'bg-[var(--accent-warn)] text-[var(--accent-warn-fg)]'
                         }`}
                       >
@@ -836,261 +843,244 @@ export function AdminPanel() {
         </div>
       )}
 
-      {/* SUB-TAB 2: WHITELIST DE CORREOS */}
+      {/* SUB-TAB 3: WHITELIST */}
       {subTab === 'whitelist' && (
-        <div className="space-y-4">
-          {/* Agregar individual */}
-          <form onSubmit={handleSaveWhitelistOne} className="surface-card space-y-3 p-4">
-            <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
-              <UserPlus className="h-4 w-4 text-[var(--accent-live)]" />
-              Autorizar / Editar Voluntario en Whitelist
-            </div>
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-5">
+            <form onSubmit={handleSaveWhitelistOne} className="brutal-box space-y-3 p-4">
+              <div className="flex items-center gap-2 font-display text-sm font-extrabold uppercase text-[var(--text-primary)]">
+                <UserPlus className="h-4 w-4 text-[var(--accent-live)]" />
+                Autorizar / Editar Voluntario
+              </div>
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <input
                 type="email"
                 required
                 value={wlEmail}
                 onChange={(e) => setWlEmail(e.target.value)}
                 placeholder="correo@ejemplo.com"
-                className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
+                className="min-h-11 w-full border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
               />
               <input
                 type="text"
                 value={wlName}
                 onChange={(e) => setWlName(e.target.value)}
                 placeholder="Nombre completo"
-                className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
+                className="min-h-11 w-full border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
               />
-            </div>
 
-            <div className="grid grid-cols-3 gap-2">
-              <select
-                value={wlRole}
-                onChange={(e) => setWlRole(e.target.value as UserRole)}
-                aria-label="Rol"
-                className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs text-[var(--text-primary)]"
-              >
-                <option value="voluntario">Voluntario</option>
-                <option value="capitan">Capitán</option>
-                <option value="marketing">Marketing (Z6)</option>
-                <option value="admin">Admin</option>
-              </select>
+              <div className="grid grid-cols-3 gap-2">
+                <select
+                  value={wlRole}
+                  onChange={(e) => setWlRole(e.target.value as UserRole)}
+                  aria-label="Rol"
+                  className="min-h-10 border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-2 text-xs font-bold text-[var(--text-primary)]"
+                >
+                  <option value="voluntario">Voluntario</option>
+                  <option value="capitan">Capitán</option>
+                  <option value="marketing">Marketing (Z6)</option>
+                  <option value="admin">Admin</option>
+                </select>
 
-              <select
-                value={wlZone}
-                onChange={(e) => setWlZone(e.target.value)}
-                aria-label="Célula"
-                className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs text-[var(--text-primary)]"
-              >
-                <option value="">Sin célula</option>
-                {zones.map((z) => (
-                  <option key={z.id} value={z.id}>
-                    {z.id}
-                  </option>
-                ))}
-              </select>
+                <select
+                  value={wlZone}
+                  onChange={(e) => setWlZone(e.target.value)}
+                  aria-label="Área"
+                  className="min-h-10 border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-2 text-xs font-bold text-[var(--text-primary)]"
+                >
+                  <option value="">Sin área</option>
+                  {zones.map((z) => (
+                    <option key={z.id} value={z.id}>
+                      {z.id}
+                    </option>
+                  ))}
+                </select>
 
-              <select
-                value={wlShift}
-                onChange={(e) => setWlShift(e.target.value as ShiftType)}
-                aria-label="Turno"
-                className="min-h-11 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs text-[var(--text-primary)]"
-              >
-                <option value="Jornada">Jornada</option>
-                <option value="AM">AM</option>
-                <option value="PM">PM</option>
-                <option value="Pico">Pico</option>
-              </select>
-            </div>
+                <select
+                  value={wlShift}
+                  onChange={(e) => setWlShift(e.target.value as ShiftType)}
+                  aria-label="Turno"
+                  className="min-h-10 border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-2 text-xs font-bold text-[var(--text-primary)]"
+                >
+                  <option value="Jornada">Jornada</option>
+                  <option value="AM">AM</option>
+                  <option value="PM">PM</option>
+                  <option value="Pico">Pico</option>
+                </select>
+              </div>
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              <select
-                value={wlLunchBatch}
-                onChange={(e) => setWlLunchBatch(e.target.value)}
-                aria-label="Tanda almuerzo"
-                className="min-h-10 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs text-[var(--text-primary)]"
-              >
-                <option value="">Tanda almuerzo (por definir)</option>
-                <option value="Tanda 1 (12:00)">Tanda 1 (12:00)</option>
-                <option value="Tanda 2 (12:40)">Tanda 2 (12:40)</option>
-                <option value="Tanda 3 (13:20)">Tanda 3 (13:20)</option>
-              </select>
-              <input
-                type="text"
-                value={wlDiet}
-                onChange={(e) => setWlDiet(e.target.value)}
-                placeholder="Dieta (ej. Sin lácteos)"
-                className="min-h-10 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
-              />
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <select
+                  value={wlLunchBatch}
+                  onChange={(e) => setWlLunchBatch(e.target.value)}
+                  aria-label="Tanda almuerzo"
+                  className="min-h-10 border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-2 text-xs font-bold text-[var(--text-primary)]"
+                >
+                  <option value="">Tanda almuerzo</option>
+                  <option value="Tanda 1 (12:00)">Tanda 1 (12:00)</option>
+                  <option value="Tanda 2 (12:40)">Tanda 2 (12:40)</option>
+                  <option value="Tanda 3 (13:20)">Tanda 3 (13:20)</option>
+                </select>
+                <input
+                  type="text"
+                  value={wlDiet}
+                  onChange={(e) => setWlDiet(e.target.value)}
+                  placeholder="Dieta (ej. Sin lácteos)"
+                  className="min-h-10 border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
+                />
+              </div>
+
               <input
                 type="text"
                 value={wlRelief}
                 onChange={(e) => setWlRelief(e.target.value)}
                 placeholder="Relevo almuerzo (ej. Z8)"
-                className="min-h-10 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
+                className="min-h-10 w-full border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
               />
-            </div>
 
-            <div className="flex flex-wrap gap-4 text-xs text-[var(--text-secondary)]">
-              <label className="flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={wlCaptain}
-                  onChange={(e) => setWlCaptain(e.target.checked)}
-                />
-                Capitán de célula
-              </label>
-              <label className="flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={wlTicketeg}
-                  onChange={(e) => setWlTicketeg(e.target.checked)}
-                />
-                Capacitado Ticketeg
-              </label>
-              <label className="flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={wlCar}
-                  onChange={(e) => setWlCar(e.target.checked)}
-                />
-                Tiene auto propio
-              </label>
-            </div>
+              <div className="flex flex-wrap gap-3 text-xs font-bold text-[var(--text-primary)]">
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input type="checkbox" checked={wlCaptain} onChange={(e) => setWlCaptain(e.target.checked)} />
+                  Capitán
+                </label>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input type="checkbox" checked={wlTicketeg} onChange={(e) => setWlTicketeg(e.target.checked)} />
+                  Ticketeg
+                </label>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input type="checkbox" checked={wlCar} onChange={(e) => setWlCar(e.target.checked)} />
+                  Auto propio
+                </label>
+              </div>
 
-            <button
-              type="submit"
-              disabled={wlSaving}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 text-xs font-bold text-[var(--accent-primary-fg)] disabled:opacity-50 cursor-pointer"
-            >
-              <Check className="h-4 w-4" />
-              {wlSaving ? 'Guardando...' : 'Guardar en Whitelist'}
-            </button>
-          </form>
-
-          {/* Pegado masivo de correos */}
-          <div className="surface-card space-y-2.5 p-4">
-            <div className="text-sm font-bold text-[var(--text-primary)]">
-              Carga Rápida Masiva (pegar lista de correos)
-            </div>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Pega correos separados por salto de línea, coma o punto y coma (ej. desde Google Forms).
-            </p>
-            <textarea
-              rows={3}
-              value={bulkText}
-              onChange={(e) => setBulkText(e.target.value)}
-              placeholder={'voluntario1@gmail.com\nvoluntario2@gmail.com'}
-              className="w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5 text-xs text-[var(--text-primary)]"
-            />
-            <div className="flex flex-wrap items-center gap-2">
-              <select
-                value={bulkZone}
-                onChange={(e) => setBulkZone(e.target.value)}
-                aria-label="Célula por defecto"
-                className="min-h-10 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 text-xs text-[var(--text-primary)]"
-              >
-                <option value="">Célula por defecto: Sin asignar</option>
-                {zones.map((z) => (
-                  <option key={z.id} value={z.id}>
-                    Asignar a {z.id}
-                  </option>
-                ))}
-              </select>
               <button
-                type="button"
-                disabled={wlSaving || !bulkText.trim()}
-                onClick={() => void handleBulkImport()}
-                className="min-h-10 rounded-full bg-[var(--accent-warn)] px-4 text-xs font-bold text-[var(--accent-warn-fg)] disabled:opacity-40 cursor-pointer"
+                type="submit"
+                disabled={wlSaving}
+                className="brutal-btn inline-flex min-h-11 w-full items-center justify-center gap-2 bg-[var(--accent-primary)] px-5 text-xs font-extrabold uppercase text-[var(--accent-primary-fg)] disabled:opacity-50 cursor-pointer"
               >
-                Importar lista
+                <Check className="h-4 w-4" />
+                {wlSaving ? 'Guardando...' : 'Guardar en Whitelist'}
               </button>
+            </form>
+
+            <div className="brutal-box space-y-2.5 p-4">
+              <div className="font-display text-sm font-extrabold uppercase text-[var(--text-primary)]">
+                Carga Masiva (pegar correos)
+              </div>
+              <textarea
+                rows={3}
+                value={bulkText}
+                onChange={(e) => setBulkText(e.target.value)}
+                placeholder={'voluntario1@gmail.com\nvoluntario2@gmail.com'}
+                className="w-full border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] p-2.5 text-xs text-[var(--text-primary)]"
+              />
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={bulkZone}
+                  onChange={(e) => setBulkZone(e.target.value)}
+                  aria-label="Área por defecto"
+                  className="min-h-10 border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-2 text-xs font-bold text-[var(--text-primary)]"
+                >
+                  <option value="">Sin área</option>
+                  {zones.map((z) => (
+                    <option key={z.id} value={z.id}>
+                      Asignar a {z.id}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  disabled={wlSaving || !bulkText.trim()}
+                  onClick={() => void handleBulkImport()}
+                  className="brutal-btn min-h-10 bg-[var(--accent-warn)] px-4 text-xs font-extrabold uppercase text-[var(--accent-warn-fg)] disabled:opacity-40 cursor-pointer"
+                >
+                  Importar lista
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Tabla de Whitelist */}
-          <div className="surface-card p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <div className="text-sm font-bold text-[var(--text-primary)]">
+          <div className="brutal-box overflow-hidden lg:col-span-7">
+            <div className="flex items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--bg-elevated)] px-4 py-3">
+              <div className="font-display text-sm font-extrabold uppercase text-[var(--text-primary)]">
                 Correos Registrados ({whitelist.length})
               </div>
               <button
                 type="button"
                 onClick={() => void loadWhitelist()}
-                className="text-xs font-bold text-[var(--accent-live)] cursor-pointer"
+                className="font-mono-num text-xs font-extrabold uppercase text-[var(--accent-live)] underline cursor-pointer"
               >
                 Recargar
               </button>
             </div>
-            <StateView
-              status={wlLoading ? 'loading' : wlError ? 'error' : whitelist.length === 0 ? 'empty' : 'ready'}
-              errorMessage={wlError ?? undefined}
-              onRetry={() => void loadWhitelist()}
-              emptyTitle="Sin correos en whitelist"
-              emptyDescription="Agrega los correos de tus voluntarios arriba."
-            >
-              <div className="space-y-2">
-                {whitelist.map((entry) => (
-                  <div
-                    key={entry.email}
-                    className={`flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] border p-2.5 text-xs ${
-                      entry.active
-                        ? 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] opacity-50'
-                    }`}
-                  >
-                    <div>
-                      <div className="font-bold text-[var(--text-primary)]">
-                        {entry.email}{' '}
-                        {!entry.active && (
-                          <span className="text-[var(--status-danger)]">(Inactivo)</span>
-                        )}
+            <div className="p-3">
+              <StateView
+                status={wlLoading ? 'loading' : wlError ? 'error' : whitelist.length === 0 ? 'empty' : 'ready'}
+                errorMessage={wlError ?? undefined}
+                onRetry={() => void loadWhitelist()}
+                emptyTitle="Sin correos en whitelist"
+                emptyDescription="Agrega los correos de tus voluntarios a la izquierda."
+              >
+                <div className="divide-y-2 divide-[var(--border-subtle)]">
+                  {whitelist.map((entry) => (
+                    <div
+                      key={entry.email}
+                      className={`flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs ${
+                        entry.active ? '' : 'opacity-50'
+                      }`}
+                    >
+                      <div>
+                        <div className="font-bold text-[var(--text-primary)]">
+                          {entry.email}{' '}
+                          {!entry.active && (
+                            <span className="text-[var(--status-danger)]">(Inactivo)</span>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-[var(--text-secondary)]">
+                          {entry.full_name || 'Sin nombre'} ·{' '}
+                          <strong className="uppercase">{entry.assigned_role}</strong> ·{' '}
+                          {entry.assigned_zone_id || 'Sin área'} · {entry.shift}
+                          {entry.is_ticketeg_trained ? ' · Ticketeg' : ''}
+                          {entry.diet_note ? ` · Dieta: ${entry.diet_note}` : ''}
+                        </div>
                       </div>
-                      <div className="text-[11px] text-[var(--text-secondary)]">
-                        {entry.full_name || 'Sin nombre'} ·{' '}
-                        <strong className="uppercase">{entry.assigned_role}</strong> ·{' '}
-                        {entry.assigned_zone_id || 'Sin célula'} · {entry.shift}
-                        {entry.is_ticketeg_trained ? ' · Ticketeg' : ''}
-                        {entry.diet_note ? ` · Dieta: ${entry.diet_note}` : ''}
-                      </div>
+                      {entry.active && entry.email !== me.email && (
+                        <button
+                          type="button"
+                          disabled={wlSaving}
+                          onClick={() => void handleDeactivateEmail(entry.email)}
+                          aria-label={`Desactivar ${entry.email}`}
+                          className="brutal-btn inline-flex min-h-8 items-center gap-1 bg-[var(--bg-elevated)] px-2.5 text-[11px] font-extrabold uppercase text-[var(--status-danger)] cursor-pointer"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                          Desactivar
+                        </button>
+                      )}
                     </div>
-                    {entry.active && entry.email !== me.email && (
-                      <button
-                        type="button"
-                        disabled={wlSaving}
-                        onClick={() => void handleDeactivateEmail(entry.email)}
-                        aria-label={`Desactivar ${entry.email}`}
-                        className="inline-flex min-h-9 items-center gap-1 rounded-full border border-[var(--status-danger)] px-2.5 text-[11px] font-bold text-[var(--status-danger)] cursor-pointer"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                        Desactivar
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </StateView>
+                  ))}
+                </div>
+              </StateView>
+            </div>
           </div>
         </div>
       )}
 
-      {/* SUB-TAB 3: CONFIGURACIÓN OPERATIVA */}
+      {/* SUB-TAB 4: CONFIGURACIÓN */}
       {subTab === 'config' && (
-        <div className="space-y-4">
-          <div className="surface-card space-y-3 p-4">
-            <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="brutal-box space-y-3 p-4 lg:col-span-6">
+            <div className="flex items-center gap-2 font-display text-sm font-extrabold uppercase text-[var(--text-primary)]">
               <Sliders className="h-4 w-4 text-[var(--accent-live)]" />
               Interruptores en Vivo (Feature Flags)
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
+            <div className="flex items-center justify-between gap-3 border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
               <div>
-                <div className="text-sm font-bold text-[var(--text-primary)]">
-                  Permitir a Capitanes reasignar en su célula
+                <div className="text-xs font-extrabold uppercase text-[var(--text-primary)]">
+                  Permitir a Capitanes reasignar en su área
                 </div>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Por defecto apagado (solo Admin reasigna). Si lo activas, cada Capitán puede mover voluntarios de su propia célula.
+                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                  Por defecto apagado (solo Admin reasigna).
                 </p>
               </div>
               <button
@@ -1101,9 +1091,9 @@ export function AdminPanel() {
                 onClick={() =>
                   void toggleSetting({ captains_can_reassign: !settings.captains_can_reassign })
                 }
-                className={`min-h-10 min-w-20 shrink-0 rounded-full px-3 text-xs font-bold transition cursor-pointer ${
+                className={`brutal-btn min-h-10 min-w-22 shrink-0 px-3 text-xs font-black uppercase cursor-pointer ${
                   settings.captains_can_reassign
-                    ? 'bg-[var(--status-ok)] text-[var(--brand-midnight)]'
+                    ? 'bg-[var(--status-ok)] text-[#090F24]'
                     : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                 }`}
               >
@@ -1111,13 +1101,13 @@ export function AdminPanel() {
               </button>
             </div>
 
-            <div className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
+            <div className="flex items-center justify-between gap-3 border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
               <div>
-                <div className="text-sm font-bold text-[var(--text-primary)]">
+                <div className="text-xs font-extrabold uppercase text-[var(--text-primary)]">
                   Buzón de sugerencias en Redes / Dinámicas
                 </div>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  Habilita o pausa el formulario donde los voluntarios proponen nuevas dinámicas de redes.
+                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                  Habilita o pausa el formulario de ideas de los voluntarios.
                 </p>
               </div>
               <button
@@ -1128,9 +1118,9 @@ export function AdminPanel() {
                 onClick={() =>
                   void toggleSetting({ suggestions_enabled: !settings.suggestions_enabled })
                 }
-                className={`min-h-10 min-w-20 shrink-0 rounded-full px-3 text-xs font-bold transition cursor-pointer ${
+                className={`brutal-btn min-h-10 min-w-22 shrink-0 px-3 text-xs font-black uppercase cursor-pointer ${
                   settings.suggestions_enabled
-                    ? 'bg-[var(--status-ok)] text-[var(--brand-midnight)]'
+                    ? 'bg-[var(--status-ok)] text-[#090F24]'
                     : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
                 }`}
               >
@@ -1139,71 +1129,71 @@ export function AdminPanel() {
             </div>
           </div>
 
-          <form onSubmit={saveContactsAndVenue} className="surface-card space-y-3 p-4">
-            <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+          <form onSubmit={saveContactsAndVenue} className="brutal-box space-y-3 p-4 lg:col-span-6">
+            <div className="flex items-center gap-2 font-display text-sm font-extrabold uppercase text-[var(--text-primary)]">
               <UserCheck className="h-4 w-4 text-[var(--accent-warn)]" />
               Teléfonos de Coordinación y Restaurante Aliado
             </div>
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              <label className="text-xs font-semibold text-[var(--text-secondary)]">
+              <label className="text-xs font-bold text-[var(--text-secondary)]">
                 WhatsApp / Teléfono Kevin
                 <input
                   type="text"
                   value={cfgKevin}
                   onChange={(e) => setCfgKevin(e.target.value)}
                   placeholder="+591 7XXXXXXX"
-                  className="mt-1 min-h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
+                  className="mt-1 min-h-10 w-full border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
                 />
               </label>
-              <label className="text-xs font-semibold text-[var(--text-secondary)]">
+              <label className="text-xs font-bold text-[var(--text-secondary)]">
                 WhatsApp / Teléfono Robson
                 <input
                   type="text"
                   value={cfgRobson}
                   onChange={(e) => setCfgRobson(e.target.value)}
                   placeholder="+591 7XXXXXXX"
-                  className="mt-1 min-h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
+                  className="mt-1 min-h-10 w-full border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
                 />
               </label>
             </div>
 
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              <label className="text-xs font-semibold text-[var(--text-secondary)]">
-                Nombre Restaurante Aliado (Afuera)
+              <label className="text-xs font-bold text-[var(--text-secondary)]">
+                Restaurante Aliado (Afuera)
                 <input
                   type="text"
                   value={cfgRestaurant}
                   onChange={(e) => setCfgRestaurant(e.target.value)}
-                  className="mt-1 min-h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
+                  className="mt-1 min-h-10 w-full border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
                 />
               </label>
-              <label className="text-xs font-semibold text-[var(--text-secondary)]">
-                Link Google Maps Restaurante (opcional)
+              <label className="text-xs font-bold text-[var(--text-secondary)]">
+                Link Google Maps Restaurante
                 <input
                   type="text"
                   value={cfgMaps}
                   onChange={(e) => setCfgMaps(e.target.value)}
                   placeholder="https://maps.google.com/..."
-                  className="mt-1 min-h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
+                  className="mt-1 min-h-10 w-full border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
                 />
               </label>
             </div>
 
-            <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+            <label className="block text-xs font-bold text-[var(--text-secondary)]">
               Nota rápida de Seguridad (2 guardias)
               <input
                 type="text"
                 value={cfgSecurity}
                 onChange={(e) => setCfgSecurity(e.target.value)}
-                className="mt-1 min-h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
+                className="mt-1 min-h-10 w-full border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--text-primary)]"
               />
             </label>
 
             <button
               type="submit"
               disabled={cfgSaving}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 text-xs font-bold text-[var(--accent-primary-fg)] disabled:opacity-50 cursor-pointer"
+              className="brutal-btn inline-flex min-h-11 items-center gap-2 bg-[var(--accent-primary)] px-5 text-xs font-extrabold uppercase text-[var(--accent-primary-fg)] disabled:opacity-50 cursor-pointer"
             >
               <Save className="h-4 w-4" />
               {cfgSaving ? 'Guardando...' : 'Guardar configuración'}

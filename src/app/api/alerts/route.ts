@@ -44,6 +44,7 @@ export async function POST(req: NextRequest) {
     .from('alerts')
     .insert({
       alert_type: input.alertType,
+      priority: input.priority,
       incident_category: input.incidentCategory,
       status: 'abierta',
       created_by: actor.id,
@@ -52,6 +53,8 @@ export async function POST(req: NextRequest) {
       target_user_id: input.targetUserId ?? null,
       location_zone_id: input.locationZoneId ?? actor.zone_id,
       location_text: input.locationText,
+      map_x: input.mapX ?? null,
+      map_y: input.mapY ?? null,
       needed_count: input.neededCount,
       message: input.message,
     })

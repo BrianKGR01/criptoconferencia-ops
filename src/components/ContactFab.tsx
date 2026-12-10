@@ -26,45 +26,49 @@ export function ContactFab({ onOpenAlerts }: { onOpenAlerts: () => void }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Contacto directo con coordinación y emergencias"
-        className="fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--accent-warn)] text-[var(--accent-warn-fg)] shadow-xl transition hover:scale-105 active:scale-95 lg:bottom-6 lg:right-6 cursor-pointer"
+        className="brutal-btn fixed bottom-20 right-4 z-40 flex h-13 w-13 items-center justify-center bg-[var(--accent-warn)] text-[var(--accent-warn-fg)] lg:bottom-6 lg:right-6 cursor-pointer"
       >
         <Phone className="h-6 w-6" />
       </button>
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-3 sm:items-center"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-3 sm:items-center"
           role="dialog"
           aria-modal="true"
           aria-label="Contacto directo coordinación"
         >
-          <div className="surface-card w-full max-w-sm overflow-hidden">
-            <div className="summit-bar" />
-            <div className="p-4 space-y-2.5">
-              <div className="flex items-center justify-between">
-                <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
-                  Contacto Rápido &amp; Emergencias
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  aria-label="Cerrar contacto"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-elevated)] text-[var(--text-secondary)] cursor-pointer"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
+          <div className="brutal-box w-full max-w-sm overflow-hidden">
+            <div className="flex items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--bg-elevated)] px-4 py-3">
+              <h3 className="font-display text-sm font-extrabold uppercase text-[var(--text-primary)]">
+                Contacto Rápido &amp; Emergencias
+              </h3>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Cerrar contacto"
+                className="brutal-btn inline-flex h-8 w-8 items-center justify-center bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
 
+            <div className="space-y-2.5 p-4">
               <button
                 type="button"
                 onClick={() => {
                   setOpen(false);
                   onOpenAlerts();
                 }}
-                className="flex min-h-12 w-full items-center gap-3 rounded-[var(--radius-md)] bg-[var(--status-danger)] px-4 text-sm font-bold text-white cursor-pointer"
+                className="brutal-btn flex min-h-12 w-full items-center gap-3 bg-[var(--status-danger)] px-4 text-left text-xs font-extrabold uppercase text-white cursor-pointer"
               >
-                <BellRing className="h-5 w-5" />
-                Pedir Relevo / Reportar Incidente
+                <BellRing className="h-5 w-5 shrink-0" />
+                <div>
+                  <div>Emitir Alerta / Pedir Apoyo YA</div>
+                  <div className="text-[10px] font-medium normal-case opacity-90">
+                    Notifica en tiempo real con ubicación en el mapa
+                  </div>
+                </div>
               </button>
 
               {kevinDigits ? (
@@ -73,22 +77,22 @@ export function ContactFab({ onOpenAlerts }: { onOpenAlerts: () => void }) {
                     href={`https://wa.me/${kevinDigits}?text=${prefilledMsg}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-12 items-center justify-center gap-1.5 rounded-[var(--radius-md)] bg-[var(--status-ok)] px-3 text-xs font-bold text-[var(--brand-midnight)]"
+                    className="brutal-btn flex min-h-11 items-center justify-center gap-1.5 bg-[var(--status-ok)] px-3 text-xs font-extrabold uppercase text-[#090F24]"
                   >
                     <MessageCircle className="h-4 w-4" />
-                    WhatsApp Kevin
+                    WA Kevin
                   </a>
                   <a
-                    href={`tel:+${kevinDigits}`}
-                    className="flex min-h-12 items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-bold text-[var(--text-primary)]"
+                    href={`tel:${cleanPhone(settings.contact_kevin_phone)}`}
+                    className="brutal-btn flex min-h-11 items-center justify-center gap-1.5 bg-[var(--bg-elevated)] px-3 text-xs font-extrabold uppercase text-[var(--text-primary)]"
                   >
-                    <Phone className="h-4 w-4 text-[var(--accent-live)]" />
+                    <Phone className="h-4 w-4" />
                     Llamar Kevin
                   </a>
                 </div>
               ) : (
-                <div className="elevated-box px-3 py-2.5 text-xs text-[var(--text-secondary)]">
-                  Teléfono de Kevin aún no configurado en <strong>Panel Admin → Configuración</strong>.
+                <div className="elevated-box px-3 py-2 text-xs text-[var(--text-secondary)]">
+                  Teléfono de Kevin aún no configurado (Admin → Configuración).
                 </div>
               )}
 
@@ -97,17 +101,17 @@ export function ContactFab({ onOpenAlerts }: { onOpenAlerts: () => void }) {
                   href={`https://wa.me/${robsonDigits}?text=${prefilledMsg}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-xs font-bold text-[var(--text-primary)]"
+                  className="brutal-btn flex min-h-11 w-full items-center justify-center gap-2 bg-[var(--bg-elevated)] px-3 text-xs font-extrabold uppercase text-[var(--text-primary)]"
                 >
                   <MessageCircle className="h-4 w-4 text-[var(--accent-live)]" />
-                  WhatsApp {settings.contact_robson_label}
+                  WhatsApp Robson (Co-líder)
                 </a>
               )}
 
-              <div className="rounded-[var(--radius-md)] border border-[var(--status-danger)] bg-[var(--bg-elevated)] p-3 text-xs">
-                <div className="flex items-center gap-1.5 font-bold text-[var(--status-danger)]">
+              <div className="border-2 border-[var(--status-danger)] bg-[var(--bg-elevated)] p-3 text-xs">
+                <div className="flex items-center gap-1.5 font-extrabold uppercase text-[var(--status-danger)]">
                   <ShieldAlert className="h-4 w-4" />
-                  Protocolo Seguridad en Sede
+                  Seguridad en Sede (2 Guardias)
                 </div>
                 <p className="mt-1 text-[var(--text-secondary)]">{settings.security_note}</p>
               </div>

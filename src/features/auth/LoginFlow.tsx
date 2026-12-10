@@ -1,144 +1,176 @@
 'use client';
 
-import { ArrowLeft, CheckCircle2, Delete, KeyRound, Lock, Mail, ShieldAlert, User } from 'lucide-react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Delete,
+  KeyRound,
+  Lock,
+  Mail,
+  ShieldAlert,
+  User,
+  UserPlus,
+} from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
-type Step = 'email' | 'pin' | 'onboarding';
+type Step = 'pin' | 'onboarding';
 
-const LAST_EMAIL_KEY = 'cc-ops-last-email';
 const KEYPAD = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'back'] as const;
 
 function formatCountdown(seconds: number): string {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-}
-
-function subscribeStorage(cb: () => void) {
-  window.addEventListener('storage', cb);
-  return () => window.removeEventListener('storage', cb);
-}
-
-function getSavedEmail(): string {
-  try {
-    return localStorage.getItem(LAST_EMAIL_KEY) || '';
-  } catch {
-    return '';
-  }
+  return `${m}:${String(s).padStart(2, '0')}`;
 }
 
 export function LoginFlow() {
   const router = useRouter();
-  const savedEmail = useSyncExternalStore(subscribeStorage, getSavedEmail, () => '');
-  const [step, setStep] = useState<Step>('email');
-  const [emailInput, setEmailInput] = useState<string | null>(null);
-  const email = emailInput ?? savedEmail;
-  const setEmail = (val: string) => setEmailInput(val);
-  const [fullName, setFullName] = useState('');
-  const [existingNickname, setExistingNickname] = useState<string | null>(null);
+  const [step, setStep] = useState<Step>('pin');
+
+  // PIN directo (pantalla inicial en cualquier dispositivo)
+  const [identifier, setIdentifier] = useState('');
+  const [showIdentifierHint, setShowIdentifierHint] = useState(false);
   const [pin, setPin] = useState('');
-  const [confirmPin, setConfirmPin] = useState('');
-  const [onboardingPinPhase, setOnboardingPinPhase] = useState<'create' | 'confirm'>('create');
+
+  // Primer ingreso (correo autorizado -> onboarding)
+  const [email, setEmail] = useState('');
+  const [fullName, setFullName] = useState('');
   const [nickname, setNickname] = useState('');
   const [dietNote, setDietNote] = useState('');
+  const [confirmPin, setConfirmPin] = useState('');
+  const [onboardingPinPhase, setOnboardingPinPhase] = useState<'create' | 'confirm'>('create');
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lockSeconds, setLockSeconds] = useState(0);
 
   useEffect(() => {
     if (lockSeconds <= 0) return;
-    const id = setInterval(() => {
+    const timer = setInterval(() => {
       setLockSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
-    return () => clearInterval(id);
+    return () => clearInterval(timer);
   }, [lockSeconds]);
 
-  async function handleCheckEmail(e: React.FormEvent) {
-    e.preventDefault();
-    if (lockSeconds > 0 || loading) return;
-    setError(null);
-    setLoading(true);
-    try {
-      const res = await fetch('/api/auth/check-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        if (data.blocked && data.retryAfterSeconds) {
-          setLockSeconds(data.retryAfterSeconds);
-        }
-        setError(data.error || 'No se pudo validar tu correo.');
-        return;
-      }
-
-      const normalized = email.trim().toLowerCase();
-      setEmail(normalized);
-      try {
-        localStorage.setItem(LAST_EMAIL_KEY, normalized);
-      } catch {
-        // ignore
-      }
-
-      setFullName(data.fullName || '');
-      setExistingNickname(data.nickname || null);
-      setPin('');
-      setConfirmPin('');
-      setOnboardingPinPhase('create');
-      setStep(data.status === 'ready_for_pin' ? 'pin' : 'onboarding');
-    } catch {
-      setError('Sin conexión con el servidor. Verifica tu internet e intenta de nuevo.');
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function submitPinLogin(pinValue: string) {
-    if (lockSeconds > 0 || loading) return;
+  async function submitDirectPinLogin(candidatePin: string) {
     setError(null);
     setLoading(true);
     try {
       const res = await fetch('/api/auth/pin-login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, pin: pinValue }),
+        body: JSON.stringify({
+          identifier: identifier.trim() || undefined,
+          pin: candidatePin,
+        }),
       });
       const data = await res.json();
-      if (!res.ok) {
+
+      if (res.status === 429 && data.retryAfterSeconds) {
+        setLockSeconds(Number(data.retryAfterSeconds));
+        setError(data.error || 'Demasiados intentos fallidos.');
         setPin('');
-        if (data.blocked && data.retryAfterSeconds) {
-          setLockSeconds(data.retryAfterSeconds);
-        }
-        if (data.needsOnboarding) {
-          setStep('onboarding');
-        }
-        setError(data.error || 'PIN incorrecto.');
         return;
       }
+
+      if (data.needsIdentifier) {
+        setShowIdentifierHint(true);
+        setError(data.error);
+        setPin('');
+        return;
+      }
+
+      if (!res.ok) {
+        setError(data.error || 'PIN incorrecto.');
+        setPin('');
+        return;
+      }
+
+      try {
+        if (data.nickname) localStorage.setItem('cc-ops-last-id', `@${data.nickname}`);
+      } catch {
+        // ignore
+      }
+
       router.replace('/');
       router.refresh();
     } catch {
+      setError('Error de conexión. Revisa tu señal e intenta de nuevo.');
       setPin('');
-      setError('Error de red al iniciar sesión. Reintenta.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleCheckFirstTimeEmail(e: React.FormEvent) {
+    e.preventDefault();
+    if (lockSeconds > 0 || loading) return;
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) {
+      setError('Escribe tu correo autorizado antes de continuar.');
+      return;
+    }
+
+    setError(null);
+    setLoading(true);
+
+    try {
+      const res = await fetch('/api/auth/check-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleanEmail }),
+      });
+      const data = await res.json();
+
+      if (res.status === 429 && data.retryAfterSeconds) {
+        setLockSeconds(Number(data.retryAfterSeconds));
+        setError(data.error || 'Acceso bloqueado temporalmente.');
+        return;
+      }
+
+      if (!res.ok) {
+        setError(data.error || 'No se pudo verificar el correo.');
+        return;
+      }
+
+      setEmail(cleanEmail);
+      setFullName(data.fullName || '');
+
+      if (data.status === 'needs_onboarding') {
+        const suggested = (data.fullName || cleanEmail.split('@')[0] || 'staff')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9_]/g, '_')
+          .slice(0, 18);
+        setNickname(suggested);
+        setPin('');
+        setConfirmPin('');
+        setOnboardingPinPhase('create');
+        setStep('onboarding');
+      } else {
+        // Ya tiene PIN configurado: fijar su correo/alias y dejarle marcar su PIN directo arriba
+        setIdentifier(data.nickname ? `@${data.nickname}` : cleanEmail);
+        setPin('');
+        setError(
+          `Tu cuenta (${data.nickname ? `@${data.nickname}` : cleanEmail}) ya tiene PIN activo. Márcalo directamente en el teclado de arriba.`
+        );
+      }
+    } catch {
+      setError('Error de conexión. Verifica tu señal e intenta de nuevo.');
     } finally {
       setLoading(false);
     }
   }
 
   async function submitOnboarding(finalConfirmPin: string) {
-    if (lockSeconds > 0 || loading) return;
     if (pin !== finalConfirmPin) {
+      setError('Los PINs no coinciden. Vuelve a intentar.');
+      setPin('');
       setConfirmPin('');
-      setOnboardingPinPhase('confirm');
-      setError('Los 6 dígitos no coinciden. Vuelve a confirmar tu PIN.');
-      return;
-    }
-    if (nickname.trim().replace(/^@+/, '').length < 3) {
-      setError('Primero ingresa tu Nickname (mínimo 3 caracteres).');
-      setConfirmPin('');
+      setOnboardingPinPhase('create');
       return;
     }
     setError(null);
@@ -149,26 +181,32 @@ export function LoginFlow() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email,
-          nickname,
+          nickname: nickname.trim(),
           pin,
           confirmPin: finalConfirmPin,
-          dietNote,
+          dietNote: dietNote.trim(),
         }),
       });
       const data = await res.json();
       if (!res.ok) {
-        if (data.blocked && data.retryAfterSeconds) {
-          setLockSeconds(data.retryAfterSeconds);
-        }
+        setError(data.error || 'No se pudo crear tu perfil.');
+        setPin('');
         setConfirmPin('');
-        setError(data.error || 'No se pudo completar el registro.');
+        setOnboardingPinPhase('create');
         return;
+      }
+      try {
+        if (data.nickname) localStorage.setItem('cc-ops-last-id', `@${data.nickname}`);
+      } catch {
+        // ignore
       }
       router.replace('/');
       router.refresh();
     } catch {
-      setConfirmPin('');
       setError('Error de conexión al guardar tu PIN.');
+      setPin('');
+      setConfirmPin('');
+      setOnboardingPinPhase('create');
     } finally {
       setLoading(false);
     }
@@ -185,7 +223,7 @@ export function LoginFlow() {
       const next = pin + key;
       setPin(next);
       if (next.length === 6) {
-        void submitPinLogin(next);
+        void submitDirectPinLogin(next);
       }
       return;
     }
@@ -224,210 +262,285 @@ export function LoginFlow() {
   const activePinValue = step === 'pin' ? pin : onboardingPinPhase === 'create' ? pin : confirmPin;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)]">
+    <div className="flex min-h-screen flex-col">
       <div className="summit-bar" />
 
-      <header className="mx-auto flex w-full max-w-md items-center justify-between px-5 pt-5">
+      {/* Top Header */}
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-4">
         <div className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logos/logo-dark.png" alt="Cripto Conferencia" className="logo-for-dark h-9 w-auto" />
+          <img
+            src="/logos/logo-dark.png"
+            alt="Cripto Conferencia"
+            className="logo-for-dark h-8 w-auto sm:h-9"
+          />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logos/logo-light.png" alt="Cripto Conferencia" className="logo-for-light h-9 w-auto" />
+          <img
+            src="/logos/logo-light.png"
+            alt="Cripto Conferencia"
+            className="logo-for-light h-8 w-auto sm:h-9"
+          />
+          <span className="brutal-stamp hidden bg-[var(--accent-warn)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--accent-warn-fg)] sm:inline-block">
+            OPS VOLUNTARIOS · 12 DIC 2026
+          </span>
         </div>
         <ThemeToggle />
       </header>
 
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 py-6">
-        <div className="surface-card overflow-hidden">
-          <div className="summit-bar" />
-          <div className="p-6">
-            <div className="mb-4 flex items-center justify-between">
-              <span className="font-mono-num inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-elevated)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--accent-live)]">
-                <span className="live-dot inline-block h-2 w-2 rounded-full bg-[var(--accent-live)]" />
-                Ops Voluntarios · 12 DIC
-              </span>
-              {step !== 'email' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setStep('email');
-                    setPin('');
-                    setConfirmPin('');
-                    setError(null);
-                  }}
-                  className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  Cambiar correo
-                </button>
-              )}
-            </div>
+      <main className="mx-auto flex w-full max-w-5xl flex-1 items-center justify-center px-4 py-4 sm:px-6">
+        {step === 'pin' ? (
+          <div className="grid w-full max-w-4xl grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* BLOQUE PRINCIPAL: ACCESO DIRECTO CON PIN DE 6 DÍGITOS */}
+            <section className="brutal-box flex flex-col justify-between p-5 sm:p-7 lg:col-span-7">
+              <div>
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <span className="brutal-stamp inline-flex items-center gap-1.5 bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-bold uppercase text-[var(--accent-live)]">
+                    <span className="live-dot inline-block h-2 w-2 bg-[var(--accent-live)]" />
+                    ACCESO RÁPIDO · PIN 6 DÍGITOS
+                  </span>
+                  <span className="font-mono-num text-[11px] font-bold text-[var(--text-muted)]">
+                    PC / MÓVIL
+                  </span>
+                </div>
 
-            {lockSeconds > 0 && (
-              <div
-                role="alert"
-                className="mb-4 flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--status-danger)] bg-[var(--bg-elevated)] p-3.5 text-sm"
-              >
-                <Lock className="mt-0.5 h-5 w-5 shrink-0 text-[var(--status-danger)]" />
+                <h1 className="font-display text-2xl font-extrabold uppercase tracking-tight text-[var(--text-primary)] sm:text-3xl">
+                  Ingresa tu PIN
+                </h1>
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  Si ya configuraste tu perfil en cualquier dispositivo, marca directamente tu PIN de 6 dígitos para entrar al instante.
+                </p>
+
+                {lockSeconds > 0 && (
+                  <div
+                    role="alert"
+                    className="mt-4 flex items-start gap-3 border-2 border-[var(--status-danger)] bg-[var(--bg-elevated)] p-3 text-sm"
+                  >
+                    <Lock className="mt-0.5 h-5 w-5 shrink-0 text-[var(--status-danger)]" />
+                    <div>
+                      <p className="font-display text-xs font-extrabold uppercase text-[var(--status-danger)]">
+                        Acceso pausado por seguridad
+                      </p>
+                      <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                        Alcanzaste 3 intentos fallidos. Espera{' '}
+                        <strong className="font-mono-num text-[var(--text-primary)]">
+                          {formatCountdown(lockSeconds)}
+                        </strong>
+                        .
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {error && lockSeconds === 0 && (
+                  <div
+                    role="alert"
+                    className="mt-4 flex items-start gap-2 border-2 border-[var(--status-danger)] bg-[var(--bg-elevated)] p-3 text-xs font-semibold text-[var(--text-primary)]"
+                  >
+                    <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--status-danger)]" />
+                    <span>{error}</span>
+                  </div>
+                )}
+
+                {/* Identificador opcional (solo si quiere especificar o si hubo colisión de PIN) */}
+                {(showIdentifierHint || identifier) && (
+                  <div className="mt-4">
+                    <label
+                      htmlFor="pin-identifier"
+                      className="mb-1 block font-mono-num text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]"
+                    >
+                      Perfil (opcional — @nickname o correo)
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        id="pin-identifier"
+                        type="text"
+                        value={identifier}
+                        onChange={(e) => setIdentifier(e.target.value)}
+                        placeholder="@tu_alias o correo"
+                        className="h-10 flex-1 border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-3 text-xs font-semibold text-[var(--text-primary)] outline-none"
+                      />
+                      {identifier && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIdentifier('');
+                            setShowIdentifierHint(false);
+                            try {
+                              localStorage.removeItem('cc-ops-last-id');
+                            } catch {
+                              // ignore
+                            }
+                          }}
+                          className="brutal-btn bg-[var(--bg-elevated)] px-3 text-[11px] font-bold uppercase text-[var(--text-secondary)] cursor-pointer"
+                        >
+                          Limpiar
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                <div className="my-5">
+                  <PinDots value={activePinValue} loading={loading} />
+                </div>
+
+                <PinKeypad onKey={handleKeypad} disabled={lockSeconds > 0 || loading} />
+              </div>
+            </section>
+
+            {/* BLOQUE SECUNDARIO: PRIMER INGRESO CON CORREO AUTORIZADO */}
+            <section className="brutal-box flex flex-col justify-between bg-[var(--bg-elevated)] p-5 sm:p-6 lg:col-span-5">
+              <div className="space-y-4">
                 <div>
-                  <p className="font-display font-bold text-[var(--status-danger)]">
-                    Acceso pausado por seguridad
-                  </p>
-                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                    Alcanzaste 3 intentos fallidos. Podrás intentar nuevamente en{' '}
-                    <strong className="font-mono-num text-[var(--text-primary)]">
-                      {formatCountdown(lockSeconds)}
-                    </strong>
-                    .
+                  <span className="brutal-stamp inline-flex items-center gap-1.5 bg-[var(--accent-warn)] px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-[var(--accent-warn-fg)]">
+                    <UserPlus className="h-3.5 w-3.5" />
+                    ¿Primera vez aquí?
+                  </span>
+                  <h2 className="font-display mt-2.5 text-xl font-extrabold uppercase text-[var(--text-primary)]">
+                    Activa tu perfil con correo
+                  </h2>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    Si ingresas por primera vez al sistema de voluntarios, valida tu correo en lista blanca para crear tu <strong>@nickname</strong> y tu <strong>PIN de 6 dígitos</strong>.
                   </p>
                 </div>
-              </div>
-            )}
 
-            {error && lockSeconds === 0 && (
+                <form onSubmit={handleCheckFirstTimeEmail} className="space-y-3">
+                  <div>
+                    <label
+                      htmlFor="login-email"
+                      className="mb-1.5 block font-mono-num text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]"
+                    >
+                      Correo autorizado
+                    </label>
+                    <div className="relative">
+                      <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+                      <input
+                        id="login-email"
+                        type="email"
+                        required
+                        autoComplete="email"
+                        inputMode="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="tu.correo@gmail.com"
+                        disabled={lockSeconds > 0 || loading}
+                        className="h-12 w-full border-2 border-[var(--border-ink)] bg-[var(--bg-surface)] pl-10 pr-3 text-sm font-medium text-[var(--text-primary)] outline-none focus:bg-[var(--bg-canvas)] disabled:opacity-50"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={lockSeconds > 0 || loading}
+                    className="brutal-btn font-display flex h-12 w-full items-center justify-center gap-2 bg-[var(--accent-primary)] px-5 text-xs font-extrabold uppercase tracking-wider text-[var(--accent-primary-fg)] disabled:opacity-50 cursor-pointer"
+                  >
+                    <KeyRound className="h-4 w-4" />
+                    {loading ? 'Verificando...' : 'Continuar al PIN'}
+                  </button>
+                </form>
+              </div>
+
+              <div className="mt-6 border-t-2 border-[var(--border-subtle)] pt-4 text-[11px] text-[var(--text-secondary)]">
+                <div className="font-mono-num font-bold uppercase text-[var(--text-primary)]">
+                  Pabellón Brasil · Fexpocruz
+                </div>
+                <p className="mt-0.5">
+                  Solo correos autorizados por coordinación. 3 intentos fallidos pausan el acceso por 3 minutos.
+                </p>
+              </div>
+            </section>
+          </div>
+        ) : (
+          /* ONBOARDING PRIMERA VEZ */
+          <section className="brutal-box w-full max-w-lg p-5 sm:p-7">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <span className="brutal-stamp inline-flex items-center gap-1.5 bg-[var(--status-ok)] px-2.5 py-0.5 text-[11px] font-extrabold uppercase text-[var(--brand-midnight)]">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Primer ingreso autorizado
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setStep('pin');
+                  setPin('');
+                  setConfirmPin('');
+                  setError(null);
+                }}
+                className="brutal-btn inline-flex h-9 items-center gap-1 bg-[var(--bg-elevated)] px-3 text-xs font-bold text-[var(--text-primary)] cursor-pointer"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Volver
+              </button>
+            </div>
+
+            <h1 className="font-display text-2xl font-extrabold uppercase text-[var(--text-primary)]">
+              Crea tu perfil y PIN
+            </h1>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              {fullName ? `${fullName} · ` : ''}
+              <span className="font-mono-num font-bold">{email}</span>
+            </p>
+
+            {error && (
               <div
                 role="alert"
-                className="mb-4 flex items-start gap-2.5 rounded-[var(--radius-md)] border border-[var(--status-danger)] bg-[var(--bg-elevated)] p-3 text-xs text-[var(--text-primary)]"
+                className="mt-3 flex items-start gap-2 border-2 border-[var(--status-danger)] bg-[var(--bg-elevated)] p-3 text-xs font-semibold text-[var(--text-primary)]"
               >
                 <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--status-danger)]" />
                 <span>{error}</span>
               </div>
             )}
 
-            {step === 'email' && (
-              <form onSubmit={handleCheckEmail} className="space-y-4">
-                <div>
-                  <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-                    Ingreso del Equipo
-                  </h1>
-                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                    Ingresa tu correo autorizado por coordinación para acceder con tu PIN táctil de 6 dígitos.
-                  </p>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="login-email"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
-                  >
-                    Correo autorizado
-                  </label>
-                  <div className="relative">
-                    <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
-                    <input
-                      id="login-email"
-                      type="email"
-                      required
-                      autoComplete="email"
-                      inputMode="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="tu.correo@gmail.com"
-                      disabled={lockSeconds > 0 || loading}
-                      className="h-12 w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] pl-10 pr-4 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--accent-primary)] disabled:opacity-50"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={lockSeconds > 0 || loading || !email.trim()}
-                  className="font-display flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-6 text-sm font-bold text-[var(--accent-primary-fg)] transition hover:brightness-110 disabled:opacity-50 cursor-pointer"
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="onb-nick"
+                  className="mb-1 block font-mono-num text-[10px] font-bold uppercase text-[var(--text-secondary)]"
                 >
-                  <KeyRound className="h-4 w-4" />
-                  {loading ? 'Verificando...' : 'Continuar al PIN'}
-                </button>
-
-                <p className="text-center text-xs text-[var(--text-muted)]">
-                  Solo correos en Lista Blanca · Pabellón Brasil, Fexpocruz
-                </p>
-              </form>
-            )}
-
-            {step === 'pin' && (
-              <div className="space-y-4">
-                <div>
-                  <h1 className="font-display text-xl font-bold text-[var(--text-primary)]">
-                    Hola{existingNickname ? `, @${existingNickname}` : fullName ? `, ${fullName}` : ''}
-                  </h1>
-                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                    Marca tu <strong className="text-[var(--text-primary)]">PIN de 6 dígitos</strong> para{' '}
-                    <span className="font-mono-num">{email}</span>
-                  </p>
+                  Nickname operativo
+                </label>
+                <div className="relative">
+                  <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+                  <input
+                    id="onb-nick"
+                    type="text"
+                    value={nickname}
+                    onChange={(e) => setNickname(e.target.value)}
+                    placeholder="tu_alias"
+                    className="h-11 w-full border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] pl-9 pr-3 text-sm font-semibold text-[var(--text-primary)] outline-none"
+                  />
                 </div>
-
-                <PinDots value={activePinValue} loading={loading} />
-                <PinKeypad onKey={handleKeypad} disabled={lockSeconds > 0 || loading} />
               </div>
-            )}
-
-            {step === 'onboarding' && (
-              <div className="space-y-4">
-                <div>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--status-ok)]">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    Primer ingreso autorizado
-                  </span>
-                  <h1 className="font-display mt-2 text-xl font-bold text-[var(--text-primary)]">
-                    Configura tu perfil rápido
-                  </h1>
-                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                    {email} · Elige tu alias operativo y un PIN de 6 dígitos para entrar rápido el sábado.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 gap-3">
-                  <div>
-                    <label
-                      htmlFor="onb-nick"
-                      className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
-                    >
-                      Nickname operativo (ej. carla_z3)
-                    </label>
-                    <div className="relative">
-                      <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
-                      <input
-                        id="onb-nick"
-                        type="text"
-                        value={nickname}
-                        onChange={(e) => setNickname(e.target.value)}
-                        placeholder="tu_alias"
-                        className="h-11 w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] pl-9 pr-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="onb-diet"
-                      className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
-                    >
-                      Restricción alimentaria (opcional)
-                    </label>
-                    <input
-                      id="onb-diet"
-                      type="text"
-                      value={dietNote}
-                      onChange={(e) => setDietNote(e.target.value)}
-                      placeholder="Ej. Sin lácteos, vegetariano (o dejar vacío)"
-                      className="h-11 w-full rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]"
-                    />
-                  </div>
-                </div>
-
-                <div className="pt-1">
-                  <p className="mb-2 text-center text-xs font-semibold text-[var(--accent-warn)]">
-                    {onboardingPinPhase === 'create'
-                      ? 'Paso 1/2: Crea tu PIN de 6 dígitos'
-                      : 'Paso 2/2: Confirma tu PIN de 6 dígitos'}
-                  </p>
-                  <PinDots value={activePinValue} loading={loading} />
-                </div>
-
-                <PinKeypad onKey={handleKeypad} disabled={lockSeconds > 0 || loading} />
+              <div>
+                <label
+                  htmlFor="onb-diet"
+                  className="mb-1 block font-mono-num text-[10px] font-bold uppercase text-[var(--text-secondary)]"
+                >
+                  Restricción alimentaria (opc.)
+                </label>
+                <input
+                  id="onb-diet"
+                  type="text"
+                  value={dietNote}
+                  onChange={(e) => setDietNote(e.target.value)}
+                  placeholder="Ej. Sin lácteos"
+                  className="h-11 w-full border-2 border-[var(--border-ink)] bg-[var(--bg-canvas)] px-3 text-sm text-[var(--text-primary)] outline-none"
+                />
               </div>
-            )}
-          </div>
-        </div>
+            </div>
+
+            <div className="my-4 border-t-2 border-[var(--border-subtle)] pt-4">
+              <p className="mb-3 text-center font-mono-num text-xs font-extrabold uppercase text-[var(--accent-warn)]">
+                {onboardingPinPhase === 'create'
+                  ? 'Paso 1/2: Crea tu PIN de 6 dígitos'
+                  : 'Paso 2/2: Confirma tu PIN de 6 dígitos'}
+              </p>
+              <PinDots value={activePinValue} loading={loading} />
+            </div>
+
+            <PinKeypad onKey={handleKeypad} disabled={lockSeconds > 0 || loading} />
+          </section>
+        )}
       </main>
     </div>
   );
@@ -435,19 +548,22 @@ export function LoginFlow() {
 
 function PinDots({ value, loading }: { value: string; loading: boolean }) {
   return (
-    <div className="flex justify-center gap-2.5" aria-label={`PIN ingresado: ${value.length} de 6 dígitos`}>
+    <div
+      className="flex justify-center gap-2 sm:gap-3"
+      aria-label={`PIN ingresado: ${value.length} de 6 dígitos`}
+    >
       {Array.from({ length: 6 }).map((_, i) => {
         const filled = i < value.length;
         return (
           <div
             key={i}
-            className={`flex h-12 w-10 items-center justify-center rounded-[var(--radius-sm)] border text-lg font-bold transition ${
+            className={`flex h-13 w-11 items-center justify-center border-2 text-xl font-extrabold transition ${
               filled
-                ? 'border-[var(--accent-live)] bg-[var(--bg-elevated)] text-[var(--accent-live)]'
+                ? 'border-[var(--border-ink)] bg-[var(--accent-warn)] text-[var(--accent-warn-fg)] shadow-[2px_2px_0px_var(--shadow-ink)]'
                 : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)]'
             } ${loading ? 'animate-pulse' : ''}`}
           >
-            {filled ? '•' : ''}
+            {filled ? '■' : ''}
           </div>
         );
       })}
@@ -473,10 +589,10 @@ function PinKeypad({
             disabled={disabled}
             onClick={() => onKey(k)}
             aria-label={k === 'clear' ? 'Borrar todo' : k === 'back' ? 'Retroceder' : `Dígito ${k}`}
-            className={`font-mono-num flex h-13 items-center justify-center rounded-[var(--radius-md)] border border-[var(--border-subtle)] transition active:scale-95 disabled:opacity-40 cursor-pointer ${
+            className={`brutal-btn font-mono-num flex h-13 items-center justify-center disabled:opacity-40 cursor-pointer ${
               isAction
-                ? 'bg-[var(--bg-canvas)] text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
-                : 'bg-[var(--bg-elevated)] text-lg font-bold text-[var(--text-primary)] hover:border-[var(--accent-primary)]'
+                ? 'bg-[var(--bg-canvas)] text-xs font-extrabold uppercase text-[var(--text-secondary)]'
+                : 'bg-[var(--bg-elevated)] text-xl font-extrabold text-[var(--text-primary)]'
             }`}
           >
             {k === 'clear' ? 'Limpiar' : k === 'back' ? <Delete className="h-5 w-5" /> : k}
