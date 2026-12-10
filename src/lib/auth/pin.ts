@@ -46,7 +46,22 @@ export const pinLoginSchema = z.object({
   pin: pinSchema,
 });
 
+export const directPinLoginSchema = z.object({
+  identifier: z.string().trim().max(120).optional().default(''),
+  email: z.string().trim().max(120).optional(),
+  pin: pinSchema,
+});
+
 const SCRYPT_KEYLEN = 64;
+
+export function computePinFingerprint(pin: string): string {
+  const parsed = pinSchema.parse(pin);
+  const secret =
+    process.env.SUPABASE_SECRET_KEY ||
+    process.env.VAPID_PRIVATE_KEY ||
+    'criptoconferencia-2026-pin-fp';
+  return crypto.createHmac('sha256', secret).update(`pin:${parsed}`).digest('hex');
+}
 
 export function hashPin(pin: string, providedSalt?: string): { hash: string; salt: string } {
   const parsed = pinSchema.parse(pin);

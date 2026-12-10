@@ -1,8 +1,43 @@
 import { z } from 'zod';
-import type { AlertItem, AlertType, UserRole } from '@/lib/types/ops';
+import type { AlertItem, AlertPriority, AlertType, UserRole } from '@/lib/types/ops';
+
+export const PRIORITY_META: Record<
+  AlertPriority,
+  { label: string; shortLabel: string; bgVar: string; fgVar: string; borderVar: string }
+> = {
+  critica: {
+    label: 'Prioridad Crítica',
+    shortLabel: 'CRÍTICA',
+    bgVar: 'var(--status-danger)',
+    fgVar: '#FFFFFF',
+    borderVar: 'var(--status-danger)',
+  },
+  alta: {
+    label: 'Prioridad Alta',
+    shortLabel: 'ALTA',
+    bgVar: 'var(--accent-warn)',
+    fgVar: 'var(--accent-warn-fg)',
+    borderVar: 'var(--accent-warn)',
+  },
+  media: {
+    label: 'Prioridad Media',
+    shortLabel: 'MEDIA',
+    bgVar: 'var(--accent-primary)',
+    fgVar: 'var(--accent-primary-fg)',
+    borderVar: 'var(--accent-primary)',
+  },
+  baja: {
+    label: 'Prioridad Baja',
+    shortLabel: 'BAJA',
+    bgVar: 'var(--bg-elevated)',
+    fgVar: 'var(--text-primary)',
+    borderVar: 'var(--border-strong)',
+  },
+};
 
 export const createAlertSchema = z.object({
   alertType: z.enum(['urgent_call', 'support_request', 'incident']),
+  priority: z.enum(['critica', 'alta', 'media', 'baja']).optional().default('alta'),
   incidentCategory: z
     .enum(['', 'seguridad', 'tecnico', 'medico', 'logistica', 'relevo', 'agua'])
     .optional()
@@ -22,6 +57,8 @@ export const createAlertSchema = z.object({
     .optional()
     .default(null),
   locationText: z.string().trim().max(120).optional().default(''),
+  mapX: z.number().int().min(0).max(700).nullable().optional().default(null),
+  mapY: z.number().int().min(0).max(900).nullable().optional().default(null),
   neededCount: z.number().int().min(1).max(30).optional().default(1),
   message: z.string().trim().min(2, 'Describe brevemente lo que necesitas.').max(280),
 });

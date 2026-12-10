@@ -53,35 +53,49 @@ export function PresenceSheet({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-3 sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-2 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Actualizar estado de presencia"
+      aria-label="Cambiar estado de presencia"
     >
-      <div className="surface-card w-full max-w-md overflow-hidden">
-        <div className="summit-bar" />
-        <div className="p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <div>
-              <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
-                Mi Presencia en Fexpocruz
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Marca siempre si estás dentro o fuera del Pabellón Brasil.
-              </p>
+      <div className="brutal-box w-full max-w-md overflow-hidden">
+        <div className="flex items-center justify-between border-b-2 border-[var(--border-ink)] bg-[var(--bg-elevated)] px-4 py-3">
+          <div>
+            <div className="font-mono-num text-[10px] font-extrabold uppercase text-[var(--accent-live)]">
+              MI ESTADO EN SEDE · @{me.nickname || me.full_name}
             </div>
+            <h2 className="font-display text-base font-extrabold uppercase text-[var(--text-primary)]">
+              ¿Dónde estás ahora?
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar selector de presencia"
+            className="brutal-btn inline-flex h-9 w-9 items-center justify-center bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="space-y-3 p-4">
+          {me.presence_status === 'sin_llegar' && (
             <button
               type="button"
-              onClick={onClose}
-              aria-label="Cerrar"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--bg-elevated)] text-[var(--text-secondary)] cursor-pointer"
+              disabled={saving}
+              onClick={() => void saveStatus('en_puesto', '')}
+              className="brutal-btn flex min-h-12 w-full items-center justify-center gap-2 bg-[var(--status-ok)] px-4 text-xs font-black uppercase text-[#090F24] cursor-pointer"
             >
-              <X className="h-4 w-4" />
+              <CheckCircle2 className="h-4 w-4" />
+              Ya llegué · Registrar entrada en Pabellón Brasil
             </button>
-          </div>
+          )}
 
           {error && (
-            <div className="mb-3 rounded-[var(--radius-sm)] border border-[var(--status-danger)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--status-danger)]">
+            <div
+              role="alert"
+              className="border-2 border-[var(--status-danger)] bg-[var(--bg-elevated)] p-2.5 text-xs font-bold text-[var(--status-danger)]"
+            >
               {error}
             </div>
           )}
@@ -102,20 +116,24 @@ export function PresenceSheet({
                       void saveStatus(st, '');
                     }
                   }}
-                  className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-[var(--radius-md)] border px-3.5 py-2.5 text-left transition cursor-pointer ${
+                  className={`brutal-btn flex min-h-13 w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left cursor-pointer ${
                     isSel
-                      ? 'border-[var(--accent-live)] bg-[var(--bg-elevated)]'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)]'
+                      ? 'bg-[var(--bg-elevated)]'
+                      : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)]'
                   }`}
                 >
                   <div className="flex items-start gap-2.5">
                     <span
-                      className="mt-1.5 inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                      className="mt-1 inline-block h-3 w-3 shrink-0 border border-[#090F24]"
                       style={{ backgroundColor: info.colorVar }}
                     />
                     <div>
-                      <div className="text-sm font-bold text-[var(--text-primary)]">{info.label}</div>
-                      <div className="text-[11px] text-[var(--text-secondary)]">{info.description}</div>
+                      <div className="text-xs font-extrabold uppercase text-[var(--text-primary)]">
+                        {info.label}
+                      </div>
+                      <div className="text-[11px] text-[var(--text-secondary)]">
+                        {info.description}
+                      </div>
                     </div>
                   </div>
                   {isSel && <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--accent-live)]" />}
@@ -125,10 +143,10 @@ export function PresenceSheet({
           </div>
 
           {selected === 'fuera_otro' && (
-            <div className="mt-3 space-y-2.5 rounded-[var(--radius-md)] border border-[var(--status-danger)] bg-[var(--bg-elevated)] p-3.5">
+            <div className="space-y-2.5 border-2 border-[var(--status-danger)] bg-[var(--bg-elevated)] p-3.5">
               <label
                 htmlFor="presence-reason"
-                className="flex items-center gap-1.5 text-xs font-bold text-[var(--status-danger)]"
+                className="flex items-center gap-1.5 font-mono-num text-xs font-extrabold uppercase text-[var(--status-danger)]"
               >
                 <MapPinOff className="h-4 w-4" />
                 Motivo obligatorio de salida de Fexpocruz
@@ -138,14 +156,14 @@ export function PresenceSheet({
                 type="text"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="Ej. Comprando agua, mandado Yango, urgencia personal..."
-                className="h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--status-danger)]"
+                placeholder="Ej. Comprando agua, mandado Yango, urgencia..."
+                className="h-11 w-full border-2 border-[var(--border-ink)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] outline-none"
               />
               <button
                 type="button"
                 disabled={saving}
                 onClick={() => void saveStatus('fuera_otro', reason)}
-                className="font-display flex h-11 w-full items-center justify-center rounded-full bg-[var(--status-danger)] text-sm font-bold text-white disabled:opacity-50 cursor-pointer"
+                className="brutal-btn font-display flex h-11 w-full items-center justify-center bg-[var(--status-danger)] text-xs font-extrabold uppercase text-white disabled:opacity-50 cursor-pointer"
               >
                 {saving ? 'Guardando...' : 'Confirmar salida de Fexpocruz'}
               </button>

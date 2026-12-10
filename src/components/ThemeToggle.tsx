@@ -5,20 +5,16 @@ import { useSyncExternalStore } from 'react';
 
 type Theme = 'dark' | 'light';
 
-const THEME_EVENT = 'cc-ops-theme-change';
+const listeners = new Set<() => void>();
 
-function subscribe(callback: () => void) {
-  window.addEventListener(THEME_EVENT, callback);
-  window.addEventListener('storage', callback);
-  return () => {
-    window.removeEventListener(THEME_EVENT, callback);
-    window.removeEventListener('storage', callback);
-  };
+function subscribe(cb: () => void) {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
 }
 
 function getSnapshot(): Theme {
-  const attr = document.documentElement.getAttribute('data-theme');
-  return attr === 'light' ? 'light' : 'dark';
+  if (typeof document === 'undefined') return 'dark';
+  return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
 }
 
 function getServerSnapshot(): Theme {
@@ -28,30 +24,33 @@ function getServerSnapshot(): Theme {
 export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  function toggleTheme() {
+  function toggle() {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
     try {
       localStorage.setItem('cc-ops-theme', next);
     } catch {
-      // ignore storage errors
+      // ignore
     }
-    window.dispatchEvent(new Event(THEME_EVENT));
+    listeners.forEach((cb) => cb());
   }
+
+  const label = theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
 
   return (
     <button
       type="button"
-      onClick={toggleTheme}
-      aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-      title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
-      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] transition hover:border-[var(--border-strong)] cursor-pointer"
+      onClick={toggle}
+      aria-label={label}
+      title={label}
+      className="brutal-btn inline-flex h-10 items-center justify-center gap-1.5 bg-[var(--bg-elevated)] px-2.5 text-xs font-bold text-[var(--text-primary)] cursor-pointer"
     >
       {theme === 'dark' ? (
-        <Sun className="h-4 w-4 text-[var(--brand-amber)]" />
+        <Sun className="h-4 w-4 text-[var(--accent-warn)]" />
       ) : (
         <Moon className="h-4 w-4 text-[var(--brand-blue)]" />
       )}
+      <span className="hidden xl:inline">{theme === 'dark' ? 'Claro' : 'Oscuro'}</span>
     </button>
   );
 }

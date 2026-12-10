@@ -31,3 +31,17 @@
 
 ### Bloqueos / Notas
 - Ninguno. Repositorio público auditado: cero secretos, cero PII real, cero referencias privadas.
+
+
+---
+
+## Sesión 2 — 2026-12-10 · Rediseño Integral v2 (Summit Neobrutalism, PIN Directo, Mapa 2D/3D, CMS Storage y Datos Demo)
+
+### Qué se cambió a partir de la revisión real en móvil y web
+- **Login PIN-first en cualquier dispositivo:** La pantalla `/login` abre directamente en el teclado táctil de 6 dígitos (`pin_fingerprint` HMAC-SHA256 + verificación `scrypt`, con auto-backfill para cuentas previas); abajo queda el acceso de primera vez por correo autorizado.
+- **Summit Neobrutalism (Modo Dark & Light) + Desktop Command Center:** Eliminada la "sopa de cards"; reemplazada por línea de tiempo editorial con riel vertical izquierdo, listas estructuradas, bordes de tinta 2px y sombras offset. Sidebar desktop fija (`h-screen sticky top-0`) y Top Bar con **ThemeToggle + Logout + Alertas + Presencia** siempre visibles tanto en web como en móvil. Eliminados los banners intrusivos que ocupaban todas las pantallas.
+- **Mapa Interactivo Reutilizable (`PabellonMapCanvas`):** Componente independiente (`mode="view" | "pick" | "focus"`) con paleta nativa **Dark Blueprint** y **Light Architectural Paper**, zoom por rueda del mouse / pellizco táctil / doble clic, arrastre 1:1, **auto-zoom animado** al tocar cualquier área, vista **2D / 3D Perspectiva**, **Pantalla Completa** y tarjeta de **Google Maps (Pabellón Brasil, Fexpocruz)** arriba.
+- **Alertas con Prioridades + Detalle Completo + Pin Exacto en Mapa:** Niveles `CRÍTICA / ALTA / MEDIA / BAJA`, selector de punto exacto en el plano al emitir alerta y vista de detalle completa con mapa enfocado, cobertura y lista de voluntarios respondiendo.
+- **Contenido Enriquecido + Fotos (Supabase Storage `event-media`) + Admin CMS:** Migración `0002_rich_content_and_priority.sql` aplicada en vivo + endpoints `/api/admin/upload` y `/api/admin/content` + pestaña destacada **Editar Contenido** en Panel Admin + modales de detalle al hacer clic en cualquier bloque del cronograma, dinámica o entrada del directorio.
+- **Terminología clara:** Reemplazado "Células" por **"Áreas / Equipos"** en toda la interfaz.
+- **Escenario Demo Live (`scripts/seed-demo.mjs`):** Aplicado en vivo con 12 voluntarios simulados en `Z1–Z8` (PINs `100001–100012`), estados variados Dentro/Fuera, 4 alertas con pines en mapa, reasignaciones, tareas y sugerencias; reversible con `node scripts/seed-demo.mjs --reset`.

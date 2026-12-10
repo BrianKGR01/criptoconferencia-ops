@@ -8,6 +8,7 @@ export type PresenceStatus =
   | 'fuera_otro';
 
 export type AlertType = 'urgent_call' | 'support_request' | 'incident';
+export type AlertPriority = 'critica' | 'alta' | 'media' | 'baja';
 export type AlertStatus = 'abierta' | 'en_atencion' | 'resuelta';
 export type TargetScope = 'all' | 'zone' | 'user';
 export type ScheduleTrack = 'staff' | 'main_stage' | 'workshops';
@@ -39,6 +40,8 @@ export interface Zone {
   access_rule: string;
   golden_rule: string;
   bullets: string[];
+  details?: string;
+  image_url?: string;
   sort_order: number;
 }
 
@@ -92,6 +95,7 @@ export interface AlertResponse {
 export interface AlertItem {
   id: string;
   alert_type: AlertType;
+  priority?: AlertPriority;
   incident_category: string;
   status: AlertStatus;
   created_by: string;
@@ -100,6 +104,8 @@ export interface AlertItem {
   target_user_id: string | null;
   location_zone_id: string | null;
   location_text: string;
+  map_x?: number | null;
+  map_y?: number | null;
   needed_count: number;
   message: string;
   resolved_by: string | null;
@@ -148,6 +154,8 @@ export interface ScheduleItem {
   category: string;
   is_sponsor_priority: boolean;
   notes: string;
+  details?: string;
+  image_url?: string;
   sort_order: number;
 }
 
@@ -157,6 +165,8 @@ export interface DynamicItem {
   title: string;
   badge: string;
   description: string;
+  details?: string;
+  image_url?: string;
   props: string[];
   sort_order: number;
   active: boolean;
@@ -181,6 +191,9 @@ export interface DirectoryEntry {
   summary: string;
   highlight: string;
   social_handle: string;
+  maps_url?: string;
+  details?: string;
+  image_url?: string;
   sort_order: number;
 }
 

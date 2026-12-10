@@ -97,8 +97,9 @@ test.describe('Hitos 2–5: Flujo Operativo Completo E2E (Mobile 390x844)', () =
       timeout: 20_000,
     });
 
-    // 2. Check-in rápido + Validación Presencia fuera_otro (CA-02.1)
-    await page.getByRole('button', { name: /Ya llegué · En puesto/i }).click();
+    // 2. Check-in rápido dentro del selector de presencia + Validación fuera_otro (CA-02.1)
+    await page.getByRole('button', { name: /Cambiar mi estado de presencia/i }).click();
+    await page.getByRole('button', { name: /Ya llegué · Registrar entrada/i }).click();
     await expect(
       page.getByRole('button', { name: /Cambiar mi estado de presencia/i })
     ).toContainText(/En puesto/i);
@@ -121,9 +122,12 @@ test.describe('Hitos 2–5: Flujo Operativo Completo E2E (Mobile 390x844)', () =
       page.getByRole('button', { name: /Cambiar mi estado de presencia/i })
     ).toContainText(/En puesto/i);
 
-    // 3. Cronogramas (3 pistas) + Regla RN-04 en Talleres
+    // 3. Cronogramas (3 pistas) + Modal de detalle al hacer clic + Regla RN-04 en Talleres
     await page.getByRole('button', { name: /Charlas \(Principal\)/i }).click();
     await expect(page.getByText(/PRIORIDAD SPONSOR/i).first()).toBeVisible();
+    await page.getByText(/PRIORIDAD SPONSOR/i).first().click();
+    await expect(page.getByRole('dialog', { name: /Detalle del bloque/i })).toBeVisible();
+    await page.getByRole('button', { name: /Cerrar detalle del bloque/i }).click();
     await page.getByRole('button', { name: /Talleres \(~250\)/i }).click();
     await expect(page.getByText(/Gafete de Talleres o Manilla VIP/i)).toBeVisible();
 
@@ -178,12 +182,14 @@ test.describe('Hitos 2–5: Flujo Operativo Completo E2E (Mobile 390x844)', () =
     await alertsDialog.getByRole('button', { name: /Ya voy \/ En camino/i }).first().click();
     await expect(alertsDialog.getByRole('button', { name: /Ya llegué al punto/i })).toBeVisible();
     await alertsDialog.getByRole('button', { name: /Marcar Resuelta/i }).first().click();
-    await expect(alertsDialog.getByText(/Sin alertas activas/i)).toBeVisible();
+    await expect(alertsDialog.getByText(/Prueba E2E: refuerzo en Z1/i)).toHaveCount(0);
     await alertsDialog.getByRole('button', { name: /Cerrar alertas/i }).click();
 
-    // 9. Panel Admin: KPIs + Whitelist + Configuración Feature Flags
+    // 9. Panel Admin: KPIs + Editar Contenido + Whitelist + Configuración Feature Flags
     await page.getByRole('button', { name: /^Admin$/i }).click();
     await expect(page.getByText(/Panel Operativo de Coordinación/i)).toBeVisible();
+    await page.getByRole('button', { name: /^Editar Contenido$/i }).click();
+    await expect(page.getByRole('button', { name: /Editar \/ Foto/i }).first()).toBeVisible();
     await page.getByRole('button', { name: /Whitelist Correos/i }).click();
     await expect(page.getByText(TEST_EMAIL)).toBeVisible();
     await page.getByRole('button', { name: /Configuración/i }).click();
@@ -195,7 +201,19 @@ test.describe('Hitos 2–5: Flujo Operativo Completo E2E (Mobile 390x844)', () =
     await capSwitch.click();
     await expect(capSwitch).toHaveAttribute('aria-checked', 'false');
 
-    // 10. Verificar que no haya menciones prohibidas en toda la UI
+    // 10. Cerrar sesión y probar acceso DIRECTO 1-paso solo con PIN 6 dígitos (sin correo)
+    await page.getByRole('button', { name: /Cerrar sesión/i }).first().click();
+    await expect(page.getByRole('heading', { name: /Ingresa tu PIN/i })).toBeVisible({
+      timeout: 15_000,
+    });
+    for (const digit of ['1', '2', '3', '4', '5', '6']) {
+      await page.getByRole('button', { name: `Dígito ${digit}` }).click();
+    }
+    await expect(page.getByRole('button', { name: /Cambiar mi estado de presencia/i })).toBeVisible({
+      timeout: 15_000,
+    });
+
+    // 11. Verificar que no haya menciones prohibidas en toda la UI
     const bodyText = await page.locator('body').innerText();
     expect(bodyText.toLowerCase()).not.toContain('closing party');
   });

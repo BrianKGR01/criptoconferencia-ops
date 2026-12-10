@@ -45,6 +45,10 @@ interface OpsContextValue {
   setTaskCompletions: React.Dispatch<React.SetStateAction<TaskCompletion[]>>;
   setSettings: React.Dispatch<React.SetStateAction<AppSettings>>;
   setSuggestions: React.Dispatch<React.SetStateAction<DynamicSuggestion[]>>;
+  setZones: React.Dispatch<React.SetStateAction<Zone[]>>;
+  setScheduleItems: React.Dispatch<React.SetStateAction<ScheduleItem[]>>;
+  setDynamics: React.Dispatch<React.SetStateAction<DynamicItem[]>>;
+  setDirectory: React.Dispatch<React.SetStateAction<DirectoryEntry[]>>;
 }
 
 const OpsContext = createContext<OpsContextValue | null>(null);
@@ -57,17 +61,17 @@ export function OpsProvider({
   children: React.ReactNode;
 }) {
   const [settings, setSettings] = useState<AppSettings>(initial.settings);
-  const [zones] = useState<Zone[]>(initial.zones);
+  const [zones, setZones] = useState<Zone[]>(initial.zones);
   const [profiles, setProfiles] = useState<Profile[]>(initial.profiles);
   const [alerts, setAlerts] = useState<AlertItem[]>(initial.alerts);
   const [alertResponses, setAlertResponses] = useState<AlertResponse[]>(initial.alertResponses);
   const [reassignments, setReassignments] = useState<ReassignmentItem[]>(initial.reassignments);
   const [taskTemplates] = useState<TaskTemplate[]>(initial.taskTemplates);
   const [taskCompletions, setTaskCompletions] = useState<TaskCompletion[]>(initial.taskCompletions);
-  const [scheduleItems] = useState<ScheduleItem[]>(initial.scheduleItems);
-  const [dynamics] = useState<DynamicItem[]>(initial.dynamics);
+  const [scheduleItems, setScheduleItems] = useState<ScheduleItem[]>(initial.scheduleItems);
+  const [dynamics, setDynamics] = useState<DynamicItem[]>(initial.dynamics);
   const [suggestions, setSuggestions] = useState<DynamicSuggestion[]>(initial.suggestions);
-  const [directory] = useState<DirectoryEntry[]>(initial.directory);
+  const [directory, setDirectory] = useState<DirectoryEntry[]>(initial.directory);
   const [connectionState, setConnectionState] = useState<'live' | 'reconnecting' | 'offline'>('live');
 
   // Guardar snapshot ligero en localStorage para lectura de respaldo si cae señal en Fexpocruz
@@ -91,15 +95,20 @@ export function OpsProvider({
 
   const refreshAll = useCallback(async () => {
     const supabase = createClient();
-    const [pRes, aRes, rRes, reasRes, tcRes, sRes, sugRes] = await Promise.all([
-      supabase.from('profiles').select('*').order('nickname', { ascending: true }),
-      supabase.from('alerts').select('*').order('created_at', { ascending: false }).limit(80),
-      supabase.from('alert_responses').select('*'),
-      supabase.from('reassignments').select('*').order('created_at', { ascending: false }).limit(60),
-      supabase.from('task_completions').select('*'),
-      supabase.from('app_settings').select('*').eq('id', 1).single(),
-      supabase.from('dynamic_suggestions').select('*').order('created_at', { ascending: false }).limit(50),
-    ]);
+    const [pRes, aRes, rRes, reasRes, tcRes, sRes, sugRes, zRes, schRes, dynRes, dirRes] =
+      await Promise.all([
+        supabase.from('profiles').select('*').order('nickname', { ascending: true }),
+        supabase.from('alerts').select('*').order('created_at', { ascending: false }).limit(80),
+        supabase.from('alert_responses').select('*'),
+        supabase.from('reassignments').select('*').order('created_at', { ascending: false }).limit(60),
+        supabase.from('task_completions').select('*'),
+        supabase.from('app_settings').select('*').eq('id', 1).single(),
+        supabase.from('dynamic_suggestions').select('*').order('created_at', { ascending: false }).limit(50),
+        supabase.from('zones').select('*').order('sort_order', { ascending: true }),
+        supabase.from('schedule_items').select('*').order('event_day', { ascending: true }).order('start_time', { ascending: true }),
+        supabase.from('dynamics').select('*').order('sort_order', { ascending: true }),
+        supabase.from('directory_entries').select('*').order('sort_order', { ascending: true }),
+      ]);
 
     if (pRes.data) setProfiles(pRes.data as Profile[]);
     if (aRes.data) setAlerts(aRes.data as AlertItem[]);
@@ -108,6 +117,10 @@ export function OpsProvider({
     if (tcRes.data) setTaskCompletions(tcRes.data as TaskCompletion[]);
     if (sRes.data) setSettings(sRes.data as AppSettings);
     if (sugRes.data) setSuggestions(sugRes.data as DynamicSuggestion[]);
+    if (zRes.data) setZones(zRes.data as Zone[]);
+    if (schRes.data) setScheduleItems(schRes.data as ScheduleItem[]);
+    if (dynRes.data) setDynamics(dynRes.data as DynamicItem[]);
+    if (dirRes.data) setDirectory(dirRes.data as DirectoryEntry[]);
   }, []);
 
   // Suscripción única a Supabase Realtime + detección online/offline
@@ -264,6 +277,10 @@ export function OpsProvider({
         setTaskCompletions,
         setSettings,
         setSuggestions,
+        setZones,
+        setScheduleItems,
+        setDynamics,
+        setDirectory,
       }}
     >
       {children}
