@@ -93,25 +93,25 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">
-      {/* Sidebar Desktop FIJA (h-screen sticky top-0 para que nunca desaparezca al hacer scroll) */}
-      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-r-2 lg:border-[var(--border-ink)] lg:bg-[var(--bg-surface)]">
+      {/* Sidebar Desktop FIJA y LIMPIA (estilo Linear / Vercel, sin cajas pesadas) */}
+      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:border-r lg:border-[var(--border-subtle)] lg:bg-[var(--bg-surface)]">
         <div className="summit-bar" />
-        <div className="flex items-center justify-between border-b-2 border-[var(--border-ink)] px-5 py-4">
+        <div className="flex h-14 items-center px-4 border-b border-[var(--border-subtle)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logos/logo-dark.png"
             alt="Cripto Conferencia"
-            className="logo-for-dark h-8 w-auto"
+            className="logo-for-dark h-7 w-auto"
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logos/logo-light.png"
             alt="Cripto Conferencia"
-            className="logo-for-light h-8 w-auto"
+            className="logo-for-light h-7 w-auto"
           />
         </div>
 
-        <nav className="flex-1 space-y-2 overflow-y-auto px-3 py-4" aria-label="Navegación principal desktop">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-2.5 py-3" aria-label="Navegación principal desktop">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -120,10 +120,10 @@ export function AppShell() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`brutal-btn flex min-h-11 w-full items-center gap-3 px-3.5 text-xs font-extrabold uppercase tracking-wider cursor-pointer ${
+                className={`flex h-10 w-full items-center gap-2.5 rounded-md px-3 text-sm font-medium transition cursor-pointer ${
                   active
-                    ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
-                    : 'bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
+                    ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-fg)] font-semibold'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -133,29 +133,31 @@ export function AppShell() {
           })}
 
           {me.role === 'admin' && (
-            <button
-              type="button"
-              onClick={() => setActiveTab('admin')}
-              className={`brutal-btn mt-4 flex min-h-11 w-full items-center gap-3 px-3.5 text-xs font-extrabold uppercase tracking-wider cursor-pointer ${
-                activeTab === 'admin'
-                  ? 'bg-[var(--accent-warn)] text-[var(--accent-warn-fg)]'
-                  : 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-              }`}
-            >
-              <Shield className="h-4 w-4 shrink-0" />
-              Panel Admin
-            </button>
+            <div className="pt-3 mt-3 border-t border-[var(--border-subtle)]">
+              <button
+                type="button"
+                onClick={() => setActiveTab('admin')}
+                className={`flex h-10 w-full items-center gap-2.5 rounded-md px-3 text-sm font-semibold transition cursor-pointer ${
+                  activeTab === 'admin'
+                    ? 'bg-[var(--accent-warn)] text-[var(--accent-warn-fg)]'
+                    : 'text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
+                }`}
+              >
+                <Shield className="h-4 w-4 shrink-0 text-[var(--accent-warn)]" />
+                Panel Admin
+              </button>
+            </div>
           )}
         </nav>
 
         {/* Footer del Sidebar SIEMPRE visible en Desktop */}
-        <div className="border-t-2 border-[var(--border-ink)] bg-[var(--bg-elevated)] p-4">
-          <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="border-t border-[var(--border-subtle)] p-3">
+          <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
             <div className="min-w-0">
-              <div className="truncate font-display text-sm font-extrabold text-[var(--text-primary)]">
+              <div className="truncate font-display text-sm font-bold text-[var(--text-primary)]">
                 @{me.nickname || 'staff'}
               </div>
-              <div className="font-mono-num truncate text-[10px] font-bold uppercase text-[var(--text-secondary)]">
+              <div className="font-mono-num truncate text-[10px] font-medium uppercase text-[var(--text-muted)]">
                 {me.role} · {me.zone_id || 'Sin área'} · {me.shift}
               </div>
             </div>
@@ -165,7 +167,7 @@ export function AppShell() {
             type="button"
             disabled={loggingOut}
             onClick={handleLogout}
-            className="brutal-btn flex min-h-10 w-full items-center justify-center gap-2 bg-[var(--bg-surface)] text-xs font-extrabold uppercase text-[var(--text-primary)] hover:bg-[var(--status-danger)] hover:text-white cursor-pointer"
+            className="flex h-9 w-full items-center justify-center gap-2 rounded-md border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--status-danger)] hover:bg-[var(--status-danger)]/10 hover:text-[var(--status-danger)] cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" />
             {loggingOut ? 'Saliendo...' : 'Cerrar sesión'}
@@ -177,31 +179,32 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="summit-bar lg:hidden" />
 
-        {/* Top Bar FIJA — Controles completos SIEMPRE accesibles tanto en Desktop como en Móvil */}
-        <header className="sticky top-0 z-30 flex h-15 items-center justify-between gap-2 border-b-2 border-[var(--border-ink)] bg-[var(--bg-surface)] px-3 sm:px-5">
-          <div className="flex min-w-0 items-center gap-2.5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/logos/isotipo-dark.png"
-              alt="Logo"
-              className="logo-for-dark h-7 w-auto shrink-0 lg:hidden"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/logos/isotipo-light.png"
-              alt="Logo"
-              className="logo-for-light h-7 w-auto shrink-0 lg:hidden"
-            />
+        {/* Top Bar limpia y minimalista */}
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-3 backdrop-blur sm:px-5">
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="shrink-0 lg:hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logos/isotipo-dark.png"
+                alt="Logo"
+                className="logo-for-dark h-7 w-auto"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logos/isotipo-light.png"
+                alt="Logo"
+                className="logo-for-light h-7 w-auto"
+              />
+            </div>
 
-            {/* Píldora compacta de Estado / Check-in (reemplaza el banner molesto en todas las páginas) */}
             <button
               type="button"
               onClick={() => setPresenceOpen(true)}
               aria-label="Cambiar mi estado de presencia"
-              className="brutal-btn inline-flex h-10 max-w-[185px] items-center gap-2 bg-[var(--bg-elevated)] px-3 text-xs font-extrabold uppercase text-[var(--text-primary)] sm:max-w-none cursor-pointer"
+              className="inline-flex h-9 max-w-[185px] items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] sm:max-w-none cursor-pointer"
             >
               <span
-                className="inline-block h-2.5 w-2.5 shrink-0 border border-[var(--brand-midnight)]"
+                className="inline-block h-2 w-2 shrink-0 rounded-full"
                 style={{ backgroundColor: presence.colorVar }}
               />
               <span className="truncate">
@@ -210,12 +213,12 @@ export function AppShell() {
             </button>
 
             <span
-              className={`brutal-stamp hidden items-center gap-1 px-2 py-0.5 text-[10px] font-extrabold uppercase md:inline-flex ${
+              className={`hidden items-center gap-1 rounded-full px-2 py-0.5 font-mono-num text-[10px] font-bold uppercase md:inline-flex ${
                 connectionState === 'live'
-                  ? 'bg-[var(--bg-elevated)] text-[var(--status-ok)]'
+                  ? 'text-[var(--status-ok)]'
                   : connectionState === 'reconnecting'
-                    ? 'bg-[var(--accent-warn)] text-[var(--accent-warn-fg)]'
-                    : 'bg-[var(--status-danger)] text-white'
+                    ? 'text-[var(--accent-warn)]'
+                    : 'text-[var(--status-danger)]'
               }`}
               title="Estado de conexión Realtime"
             >
@@ -232,12 +235,12 @@ export function AppShell() {
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             {me.role === 'admin' && (
               <button
                 type="button"
                 onClick={() => setActiveTab('admin')}
-                className={`brutal-btn inline-flex h-10 items-center gap-1.5 px-3 text-xs font-extrabold uppercase lg:hidden cursor-pointer ${
+                className={`inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-xs font-semibold lg:hidden cursor-pointer ${
                   activeTab === 'admin'
                     ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
                     : 'bg-[var(--accent-warn)] text-[var(--accent-warn-fg)]'
@@ -253,7 +256,7 @@ export function AppShell() {
               onClick={() => void refreshAll()}
               aria-label="Actualizar datos ahora"
               title="Sincronizar ahora"
-              className="brutal-btn hidden h-10 w-10 items-center justify-center bg-[var(--bg-elevated)] text-[var(--text-primary)] sm:inline-flex cursor-pointer"
+              className="hidden h-9 w-9 items-center justify-center rounded-md text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] sm:inline-flex cursor-pointer"
             >
               <RefreshCw className="h-4 w-4" />
             </button>
@@ -263,28 +266,26 @@ export function AppShell() {
               onClick={() => setAlertsOpen(true)}
               aria-label="Abrir centro de alertas"
               title="Alertas e incidentes"
-              className="brutal-btn relative inline-flex h-10 items-center justify-center gap-1.5 bg-[var(--bg-elevated)] px-2.5 text-xs font-extrabold uppercase text-[var(--text-primary)] cursor-pointer"
+              className="relative inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] cursor-pointer"
             >
               <Bell className="h-4 w-4" />
               <span className="hidden md:inline">Alertas</span>
               {openAlertsCount > 0 && (
-                <span className="font-mono-num flex h-5 min-w-5 items-center justify-center border border-[var(--brand-midnight)] bg-[var(--status-danger)] px-1 text-[10px] font-extrabold text-white">
+                <span className="font-mono-num flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--status-danger)] px-1.5 text-[10px] font-bold text-white">
                   {openAlertsCount}
                 </span>
               )}
             </button>
 
-            {/* ThemeToggle SIEMPRE visible en Top Bar (Desktop y Móvil) */}
             <ThemeToggle />
 
-            {/* Cerrar sesión SIEMPRE visible en Top Bar (Desktop y Móvil) */}
             <button
               type="button"
               onClick={handleLogout}
               disabled={loggingOut}
               aria-label="Cerrar sesión"
               title="Cerrar sesión"
-              className="brutal-btn inline-flex h-10 items-center justify-center gap-1.5 bg-[var(--bg-elevated)] px-2.5 text-xs font-extrabold uppercase text-[var(--text-primary)] hover:bg-[var(--status-danger)] hover:text-white cursor-pointer"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-2.5 text-xs font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--status-danger)]/10 hover:text-[var(--status-danger)] cursor-pointer"
             >
               <LogOut className="h-4 w-4" />
               <span className="hidden xl:inline">Salir</span>
@@ -329,7 +330,7 @@ export function AppShell() {
       {/* Bottom Navigation Bar fija (Móvil <1024px) */}
       <nav
         aria-label="Navegación inferior móvil"
-        className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t-2 border-[var(--border-ink)] bg-[var(--bg-surface)] px-1 pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -339,10 +340,8 @@ export function AppShell() {
               key={item.id}
               type="button"
               onClick={() => setActiveTab(item.id)}
-              className={`flex min-h-14 flex-col items-center justify-center gap-0.5 border-t-4 text-[10px] font-extrabold uppercase transition cursor-pointer ${
-                active
-                  ? 'border-[var(--accent-warn)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-                  : 'border-transparent text-[var(--text-muted)]'
+              className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition cursor-pointer ${
+                active ? 'text-[var(--accent-live)]' : 'text-[var(--text-muted)]'
               }`}
             >
               <Icon className="h-5 w-5" />

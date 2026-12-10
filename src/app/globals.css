@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   Design System Tokens — Cripto Conferencia 2026 Ops
-   Estilo: Summit Neobrutalism (Modo Dark & Modo Light)
+   Design System — Cripto Conferencia 2026 Ops
+   Estética: Architectural Summit Flat UI (tipo Linear / Vercel — CERO sopa de cards)
    Paleta oficial: Midnight #090F24 · Royal #0F468C · Cobalt #2563EB · Cyan #22D3EE · Orange #F58220
    ============================================================================ */
 :root {
@@ -23,28 +23,26 @@
   --zone-z4: #EF4444;
   --zone-z5: #10B981;
   --zone-z6: #EC4899;
-  --zone-z7: #22D3EE;
+  --zone-z7: #06B6D4;
   --zone-z8: #38BDF8;
 
-  /* Radios Neobrutalistas (bordes nítidos / micro-bisel) */
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 4px;
-  --radius-pill: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-pill: 9999px;
 
-  /* Modo Dark (Default) — Midnight Command Neobrutalism */
-  --bg-canvas: #060B18;
-  --bg-grid: rgba(34, 211, 238, 0.06);
-  --bg-surface: #0D1630;
-  --bg-elevated: #14224A;
-  --border-ink: #38BDF8;
-  --border-subtle: #243A6B;
-  --border-strong: #4FA8FF;
-  --shadow-ink: #000000;
-  --shadow-accent: #22D3EE;
+  /* Modo Dark (Default) — Sleek Midnight Operations */
+  --bg-canvas: #070B16;
+  --bg-surface: #0C1224;
+  --bg-elevated: #121B33;
+  --border-ink: rgba(148, 163, 184, 0.22);
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.32);
+  --shadow-ink: transparent;
+  --shadow-accent: transparent;
   --text-primary: #F8FAFC;
-  --text-secondary: #B0C4E6;
-  --text-muted: #7B93BA;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
   --accent-primary: #2563EB;
   --accent-primary-fg: #FFFFFF;
   --accent-live: #22D3EE;
@@ -53,36 +51,29 @@
   --status-ok: #10B981;
   --status-danger: #EF4444;
   --status-out: #F59E0B;
-  --shadow-brutal: 4px 4px 0px #000000;
-  --shadow-brutal-sm: 2px 2px 0px #000000;
-  --shadow-card: 4px 4px 0px #000000;
 }
 
 [data-theme="light"] {
-  /* Modo Light — Architectural Paper Summit Neobrutalism */
-  --bg-canvas: #F3EFE6;
-  --bg-grid: rgba(9, 15, 36, 0.06);
+  /* Modo Light — Crisp Architectural Editorial */
+  --bg-canvas: #F8FAFC;
   --bg-surface: #FFFFFF;
-  --bg-elevated: #EAE4D7;
-  --border-ink: #090F24;
-  --border-subtle: #090F24;
-  --border-strong: #090F24;
-  --shadow-ink: #090F24;
-  --shadow-accent: #0F468C;
+  --bg-elevated: #F1F5F9;
+  --border-ink: #CBD5E1;
+  --border-subtle: #E2E8F0;
+  --border-strong: #94A3B8;
+  --shadow-ink: transparent;
+  --shadow-accent: transparent;
   --text-primary: #090F24;
-  --text-secondary: #2B3A55;
-  --text-muted: #5A6882;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
   --accent-primary: #0F468C;
   --accent-primary-fg: #FFFFFF;
   --accent-live: #0284C7;
-  --accent-warn: #F58220;
-  --accent-warn-fg: #090F24;
+  --accent-warn: #EA6C0A;
+  --accent-warn-fg: #FFFFFF;
   --status-ok: #059669;
   --status-danger: #DC2626;
   --status-out: #D97706;
-  --shadow-brutal: 4px 4px 0px #090F24;
-  --shadow-brutal-sm: 2px 2px 0px #090F24;
-  --shadow-card: 4px 4px 0px #090F24;
 }
 
 * {
@@ -95,10 +86,6 @@ body {
   padding: 0;
   min-height: 100%;
   background-color: var(--bg-canvas);
-  background-image:
-    linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
-  background-size: 28px 28px;
   color: var(--text-primary);
   font-family: var(--font-body), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -114,48 +101,45 @@ body {
 }
 
 .summit-bar {
-  height: 4px;
+  height: 3px;
   width: 100%;
   background: var(--brand-gradient);
 }
 
-/* Superficie Neobrutalista Principal */
+/* Superficie arquitectónica limpia (hairline 1px, cero sombras pesadas) */
 .surface-card,
 .brutal-box {
   background: var(--bg-surface);
-  border: 2px solid var(--border-ink);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-brutal);
 }
 
 .elevated-box {
   background: var(--bg-elevated);
-  border: 2px solid var(--border-subtle);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
 }
 
-/* Botón táctil Neobrutalista */
+/* Botón plano táctil de precisión (sin bordes negros gruesos ni sombras brutales) */
 .brutal-btn {
-  border: 2px solid var(--border-ink);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-brutal-sm);
-  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
 }
 
 .brutal-btn:hover:not(:disabled) {
-  transform: translate(-1px, -1px);
-  box-shadow: var(--shadow-brutal);
+  border-color: var(--border-strong);
+  filter: brightness(1.04);
 }
 
 .brutal-btn:active:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: 0px 0px 0px transparent;
+  opacity: 0.88;
 }
 
-/* Etiqueta sello monospace */
+/* Badge monospace nítido */
 .brutal-stamp {
-  border: 1.5px solid var(--border-ink);
-  border-radius: 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
   font-family: var(--font-mono), ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }
@@ -175,21 +159,10 @@ body {
 }
 
 @keyframes summit-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(1.25); }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
 }
 
 .live-dot {
-  animation: summit-pulse 1.6s ease-in-out infinite;
-}
-
-/* Perspectiva 2.5D / 3D para el Mapa Pabellón Brasil */
-.map-3d-stage {
-  perspective: 1100px;
-}
-
-.map-3d-tilted {
-  transform: rotateX(40deg) rotateZ(-14deg) scale(0.94);
-  transform-style: preserve-3d;
-  filter: drop-shadow(0 22px 18px rgba(0, 0, 0, 0.55));
+  animation: summit-pulse 1.8s ease-in-out infinite;
 }
