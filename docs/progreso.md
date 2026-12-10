@@ -1,24 +1,20 @@
 # Bitácora de Progreso — Cripto Conferencia 2026 Ops
 
-## Sesión 1 — 2026-12-10 · Inicio SDD (Checkpoint 1)
+## Sesión 1 — 2026-12-10 · Checkpoints 1, 2 y 3 SDD
 
 ### Qué se hizo
-- Se inicializó la estructura SDD en `f:/Project/Stellar/CriptoConferencia/criptoconferencia-ops/`.
-- Se redactó [`docs/01-spec-funcional.md`](01-spec-funcional.md) incorporando:
-  - Especificación base de voluntarios (`Cronogramas 3 tabs`, `Mapa Pabellón Brasil`, `Mi Rol + Checklist + Modal otros roles`, `Playbook 5 Dinámicas + Buzón con switch`, `Directorio`, `FAB Kevin`, `Almuerzos afuera`).
-  - Requerimientos críticos del usuario: **Alertas/Emergencias e Incidentes en tiempo real** con multi-respuesta persistente ("Ya voy") y cierre por creador/Admin, **Reasignación y rotación masiva en vivo** con confirmación y feature flag para Capitanes, **5 estados de Presencia (Dentro/Fuera Fexpocruz)** con motivo obligatorio y override Admin, **Autenticación Google OAuth (1ra vez) + PIN 6 dígitos + bloqueo 3 intentos / 3 min**, **PWA + Web Push + sonido/vibración**, y **Modo Dark + Modo Light**.
-- Se redactó [`docs/02-design-system.md`](02-design-system.md) alineado 100% con la línea gráfica **Summit (`LINEA_GRAFICA.md`)** en **Dark Mode y Light Mode**.
-- Se preparó repositorio público en GitHub bajo la cuenta `BrianKGR01/criptoconferencia-ops`.
+- **Checkpoint 1 (Aprobado 2026-12-10):**
+  - Se creó el proyecto local y el repositorio público `BrianKGR01/criptoconferencia-ops`.
+  - Se aprobaron `docs/01-spec-funcional.md` y `docs/02-design-system.md` (Summit Dark + Light).
+- **Checkpoint 2 y 3 (Completados para revisión humana):**
+  - Se verificaron en vivo las últimas versiones estables en npm (`Node 22.23.1`, `pnpm 12.16.1`, `next 16.5.1`, `react 19.3.1`, `tailwindcss 4.3.5`, `@supabase/supabase-js 2.120.0`, `@supabase/ssr 0.12.7`, `zod 4.6.7`, `lucide-react 1.89.0`, `web-push 4.0.0`, `vitest 5.1.2`, `@playwright/test 1.65.2`).
+  - Se redactó `docs/03-spec-tecnica.md` (5 preguntas obligatorias, $0/mes, esquema PostgreSQL de 17 tablas con RLS, puente seguro Google OAuth + PIN `scrypt` + `generateLink`/`verifyOtp`, contratos API y mini modelo de amenazas).
+  - Se redactaron 4 ADRs cerrados: `ADR-001` (Stack y Hosting), `ADR-002` (Auth Google + PIN + Rate-Limit 3/180s), `ADR-003` (Realtime + PWA + Web Push VAPID) y `ADR-004` (Higiene de Repo Público y RLS).
+  - Se redactaron `AGENTS.md` (13 secciones + regla dura anti-trampa de tests) y `CLAUDE.md`.
+  - Se redactó `docs/roadmap.md` con **5 Hitos Verticales** (`Hito 1` a `Hito 5`).
 
-### Decisiones cerradas en esta sesión
-- `DP-01`: Repositorio público (`BrianKGR01/criptoconferencia-ops`) para despliegue en Vercel Free → prohibido commitear secretos, correos reales o datos confidenciales de Closing Party.
-- `DP-02`: Autenticación híbrida: Google OAuth obligatorio en primer ingreso (contra lista blanca) → creación de Nickname + PIN 6 dígitos; re-ingreso táctil con PIN; 3 intentos fallidos bloquean 3 minutos.
-- `DP-03`: Supabase se conectará a una cuenta elegida por Kevin antes de crear migraciones en nube.
-
-### Qué sigue (pendiente de aprobación humana de Checkpoint 1)
-1. Validación humana de `docs/01-spec-funcional.md` y `docs/02-design-system.md`.
-2. **Checkpoint 2:** Redactar `docs/03-spec-tecnica.md` (Next.js App Router + Supabase + RLS + Realtime + Web Push), ADRs en `docs/decisiones/`, y `AGENTS.md` (13 secciones + `CLAUDE.md`).
-3. **Checkpoint 3:** Redactar `docs/roadmap.md` con hitos verticales enfocados en llegar listos al sábado 12 de diciembre.
+### Qué sigue (tras aprobación humana de Checkpoints 2 y 3)
+- Iniciar **Checkpoint 4 / Fase 5 — Hito 1** en rama `feat/hito-1-base-auth-pwa`: inicializar Next.js 16 + Tailwind 4 tokens Dark/Light + migraciones SQL + Auth Google/PIN/Rate-Limit + Shell PWA + tests en verde.
 
 ### Bloqueos / Dependencias externas
-- **Supabase:** Esperando que Kevin conecte su cuenta/proyecto de Supabase para ejecutar migraciones y probar Realtime/Auth en nube.
+- **Supabase:** Pendiente de que Kevin conecte su cuenta/proyecto de Supabase para aplicar `supabase/migrations/0001_initial_schema.sql` y activar Google OAuth. (El Hito 1 puede avanzar en paralelo escribiendo el código, migraciones SQL y tests unitarios locales).
