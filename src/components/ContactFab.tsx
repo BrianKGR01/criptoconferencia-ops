@@ -26,7 +26,7 @@ export function ContactFab({ onOpenAlerts }: { onOpenAlerts: () => void }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Contacto directo con coordinación y emergencias"
-        className="brutal-btn fixed bottom-20 right-4 z-40 flex h-13 w-13 items-center justify-center bg-[var(--accent-warn)] text-[var(--accent-warn-fg)] lg:bottom-6 lg:right-6 cursor-pointer"
+        className="fixed bottom-20 right-4 z-40 flex h-13 w-13 items-center justify-center rounded-full bg-[var(--accent-warn)] text-[var(--accent-warn-fg)] shadow-lg transition hover:scale-105 active:scale-95 lg:bottom-6 lg:right-6 cursor-pointer"
       >
         <Phone className="h-6 w-6" />
       </button>

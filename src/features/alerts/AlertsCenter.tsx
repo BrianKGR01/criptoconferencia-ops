@@ -55,7 +55,7 @@ export function LiveAlertAndReassignmentBanners({
   onOpenAlertsDrawer: () => void;
   onOpenMapForAlert?: (zoneId: string | null, alertId: string) => void;
 }) {
-  const { me, alerts, alertResponses, reassignments, profiles, setAlertResponses, setReassignments } =
+  const { me, alerts, alertResponses, reassignments, setAlertResponses, setReassignments } =
     useOps();
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -116,106 +116,94 @@ export function LiveAlertAndReassignmentBanners({
 
   if (pendingReassignments.length === 0 && activeAlerts.length === 0) return null;
 
+  const topAlert = activeAlerts[0] ?? null;
+
   return (
-    <div className="space-y-2.5">
-      {/* Reasignaciones pendientes */}
-      {pendingReassignments.map((r) => (
+    <div className="space-y-2">
+      {/* Reasignación pendiente (compacta) */}
+      {pendingReassignments.slice(0, 1).map((r) => (
         <div
           key={r.id}
           role="alert"
-          className="brutal-box flex flex-wrap items-center justify-between gap-3 border-[var(--accent-warn)] bg-[var(--bg-surface)] p-3.5"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--accent-warn)] bg-[var(--accent-warn)]/12 px-3 py-2 text-xs"
         >
-          <div className="flex items-start gap-2.5">
-            <Navigation className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-warn)]" />
-            <div>
-              <div className="font-mono-num text-[11px] font-black uppercase text-[var(--accent-warn)]">
-                CAMBIO DE PUESTO / REASIGNACIÓN
-              </div>
-              <p className="text-sm font-extrabold text-[var(--text-primary)]">
-                Muévete a <span className="text-[var(--accent-live)]">{r.to_zone_id}</span> (Turno{' '}
-                {r.to_shift})
-              </p>
-              {r.note && <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{r.note}</p>}
-            </div>
+          <div className="flex min-w-0 items-center gap-2">
+            <Navigation className="h-4 w-4 shrink-0 text-[var(--accent-warn)]" />
+            <span className="truncate font-semibold text-[var(--text-primary)]">
+              Cambio de puesto → <strong>{r.to_zone_id}</strong> ({r.to_shift})
+              {r.note ? ` · ${r.note}` : ''}
+            </span>
           </div>
           <button
             type="button"
             disabled={busyId === r.id}
             onClick={() => void confirmReassignment(r.id)}
-            className="brutal-btn min-h-10 bg-[var(--accent-warn)] px-4 text-xs font-extrabold uppercase text-[var(--accent-warn-fg)] disabled:opacity-50 cursor-pointer"
+            className="h-8 shrink-0 rounded-md bg-[var(--accent-warn)] px-3 text-xs font-bold text-[var(--accent-warn-fg)] disabled:opacity-50 cursor-pointer"
           >
-            {busyId === r.id ? 'Confirmando...' : 'Entendido, voy para allá'}
+            {busyId === r.id ? 'Confirmando...' : 'Entendido'}
           </button>
         </div>
       ))}
 
-      {/* Alerta más reciente arriba (compacta + botón ver en mapa / detalle) */}
-      {activeAlerts.slice(0, 2).map((alert) => {
-        const responses = alertResponses.filter((r) => r.alert_id === alert.id);
-        const myResp = responses.find((r) => r.user_id === me.id);
-        const creator = profiles.find((p) => p.id === alert.created_by);
-        const prio = PRIORITY_META[alert.priority || 'alta'];
-        const loc = [alert.location_zone_id, alert.location_text].filter(Boolean).join(' · ') || 'Pabellón Brasil';
+      {/* Ticker compacto de 1 línea para alertas activas (nunca tapa la pantalla en móvil) */}
+      {topAlert &&
+        (() => {
+          const responses = alertResponses.filter((r) => r.alert_id === topAlert.id);
+          const myResp = responses.find((r) => r.user_id === me.id);
+          const prio = PRIORITY_META[topAlert.priority || 'alta'];
+          const loc = topAlert.location_zone_id || 'Sede';
 
-        return (
-          <div
-            key={alert.id}
-            role="alert"
-            className="brutal-box p-3.5"
-            style={{ borderColor: prio.borderVar }}
-          >
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span
-                    className="brutal-stamp px-2 py-0.5 text-[10px] font-black uppercase"
-                    style={{ backgroundColor: prio.bgVar, color: prio.fgVar }}
-                  >
-                    {prio.shortLabel}
-                  </span>
-                  <span className="font-mono-num text-[11px] font-extrabold text-[var(--text-primary)]">
-                    <MapPin className="mr-0.5 inline h-3 w-3 text-[var(--accent-live)]" />
-                    {loc}
-                  </span>
-                  <span className="font-mono-num text-[10px] font-bold text-[var(--text-muted)]">
-                    · @{creator?.nickname || 'staff'} · {responses.length}/{alert.needed_count} en camino
-                  </span>
-                </div>
-                <p className="mt-1 text-sm font-extrabold text-[var(--text-primary)]">
-                  {alert.message}
-                </p>
-              </div>
+          return (
+            <div
+              role="alert"
+              className="flex items-center justify-between gap-2 rounded-md border bg-[var(--bg-surface)] px-3 py-2 text-xs"
+              style={{ borderColor: prio.borderVar }}
+            >
+              <button
+                type="button"
+                onClick={onOpenAlertsDrawer}
+                className="flex min-w-0 flex-1 items-center gap-2 text-left cursor-pointer"
+              >
+                <span
+                  className="shrink-0 rounded px-1.5 py-0.5 font-mono-num text-[10px] font-black uppercase"
+                  style={{ backgroundColor: prio.bgVar, color: prio.fgVar }}
+                >
+                  {prio.shortLabel}
+                </span>
+                <span className="shrink-0 font-mono-num text-[11px] font-bold text-[var(--accent-live)]">
+                  {loc}
+                </span>
+                <span className="truncate font-medium text-[var(--text-primary)]">
+                  {topAlert.message}
+                </span>
+              </button>
 
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-1.5">
                 {!myResp ? (
                   <button
                     type="button"
-                    disabled={busyId === alert.id}
-                    onClick={() => void quickRespond(alert.id, 'en_camino')}
-                    className="brutal-btn min-h-9 bg-[var(--status-ok)] px-3 text-xs font-extrabold uppercase text-[#090F24] cursor-pointer"
+                    disabled={busyId === topAlert.id}
+                    onClick={() => void quickRespond(topAlert.id, 'en_camino')}
+                    className="h-7 rounded bg-[var(--status-ok)] px-2.5 text-[11px] font-bold text-[#090F24] cursor-pointer"
                   >
                     Ya voy
                   </button>
                 ) : myResp.response_status === 'en_camino' ? (
                   <button
                     type="button"
-                    disabled={busyId === alert.id}
-                    onClick={() => void quickRespond(alert.id, 'en_sitio')}
-                    className="brutal-btn min-h-9 bg-[var(--accent-live)] px-3 text-xs font-extrabold uppercase text-[#090F24] cursor-pointer"
+                    disabled={busyId === topAlert.id}
+                    onClick={() => void quickRespond(topAlert.id, 'en_sitio')}
+                    className="h-7 rounded bg-[var(--accent-live)] px-2.5 text-[11px] font-bold text-[#090F24] cursor-pointer"
                   >
-                    Ya llegué
+                    Llegué
                   </button>
-                ) : (
-                  <span className="brutal-stamp bg-[var(--status-ok)] px-2 py-1 text-[10px] font-extrabold uppercase text-[#090F24]">
-                    En sitio
-                  </span>
-                )}
+                ) : null}
 
                 {onOpenMapForAlert && (
                   <button
                     type="button"
-                    onClick={() => onOpenMapForAlert(alert.location_zone_id, alert.id)}
-                    className="brutal-btn min-h-9 bg-[var(--bg-elevated)] px-2.5 text-xs font-extrabold uppercase text-[var(--text-primary)] cursor-pointer"
+                    onClick={() => onOpenMapForAlert(topAlert.location_zone_id, topAlert.id)}
+                    className="hidden h-7 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 text-[11px] font-semibold text-[var(--text-primary)] sm:inline-flex sm:items-center cursor-pointer"
                   >
                     Mapa
                   </button>
@@ -224,15 +212,14 @@ export function LiveAlertAndReassignmentBanners({
                 <button
                   type="button"
                   onClick={onOpenAlertsDrawer}
-                  className="brutal-btn min-h-9 bg-[var(--bg-elevated)] px-2.5 text-xs font-extrabold uppercase text-[var(--text-primary)] cursor-pointer"
+                  className="h-7 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 font-mono-num text-[11px] font-bold text-[var(--text-primary)] cursor-pointer"
                 >
-                  Detalle ({activeAlerts.length})
+                  +{activeAlerts.length}
                 </button>
               </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })()}
     </div>
   );
 }
