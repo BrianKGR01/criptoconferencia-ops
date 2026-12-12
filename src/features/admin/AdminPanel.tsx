@@ -546,12 +546,12 @@ export function AdminPanel() {
             </div>
           )}
 
-          {/* Cumplimiento por Área (Z1–Z8) */}
+          {/* Cumplimiento por Área (Z0–Z8) */}
           <div className="brutal-box p-4">
             <div className="mb-3 font-mono-num text-xs font-black uppercase tracking-wider text-[var(--text-secondary)]">
-              Cumplimiento de Tareas por Área (Z1–Z8) · Toca para filtrar
+              Cumplimiento de Tareas por Área (Z0–Z8) · Toca para filtrar
             </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-8">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-9">
               {zoneProgress.map(({ zone, staffCount, pct }) => (
                 <button
                   key={zone.id}

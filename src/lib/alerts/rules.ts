@@ -45,14 +45,14 @@ export const createAlertSchema = z.object({
   targetScope: z.enum(['all', 'zone', 'user']).optional().default('all'),
   targetZoneId: z
     .string()
-    .regex(/^Z[1-8]$/)
+    .regex(/^Z[0-8]$/)
     .nullable()
     .optional()
     .default(null),
   targetUserId: z.string().uuid().nullable().optional().default(null),
   locationZoneId: z
     .string()
-    .regex(/^Z[1-8]$/)
+    .regex(/^Z[0-8]$/)
     .nullable()
     .optional()
     .default(null),
@@ -73,7 +73,7 @@ export const resolveAlertSchema = z.object({
 
 export const bulkReassignSchema = z.object({
   userIds: z.array(z.string().uuid()).min(1, 'Selecciona al menos 1 voluntario.'),
-  toZoneId: z.string().regex(/^Z[1-8]$/, 'Célula destino inválida.'),
+  toZoneId: z.string().regex(/^Z[0-8]$/, 'Área destino inválida.'),
   toShift: z.enum(['AM', 'PM', 'Jornada', 'Pico']).optional(),
   note: z.string().trim().max(200).optional().default(''),
 });

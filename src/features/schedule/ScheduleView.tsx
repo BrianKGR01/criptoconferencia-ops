@@ -4,9 +4,12 @@ import {
   CalendarClock,
   ChevronRight,
   Clock,
+  Download,
+  FileText,
   Image as ImageIcon,
   Megaphone,
   Pencil,
+  Printer,
   Sparkles,
   Wrench,
   X,
@@ -180,6 +183,52 @@ export function ScheduleView({
             </button>
           );
         })}
+      </div>
+
+      {/* Barra oficial de Descarga de Cronogramas PDF (Diseño Summit) */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-y border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 px-3.5 py-2.5 rounded-[var(--radius-sm)]">
+        <div className="flex items-center gap-2 text-xs">
+          <FileText className="h-4 w-4 shrink-0 text-[var(--accent-warn)]" />
+          <span className="font-bold text-[var(--text-primary)]">
+            Descargar Cronograma Oficial (PDF Summit):
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <a
+            href="/docs/Cronograma-Charlas-CriptoConferencia-2026.pdf"
+            download="Cronograma-Charlas-CriptoConferencia-2026.pdf"
+            className="brutal-btn inline-flex h-8 items-center gap-1.5 bg-[var(--bg-surface)] px-2.5 text-[11px] font-bold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+          >
+            <Download className="h-3.5 w-3.5 text-[var(--accent-live)]" />
+            Charlas
+          </a>
+          <a
+            href="/docs/Cronograma-Talleres-CriptoConferencia-2026.pdf"
+            download="Cronograma-Talleres-CriptoConferencia-2026.pdf"
+            className="brutal-btn inline-flex h-8 items-center gap-1.5 bg-[var(--bg-surface)] px-2.5 text-[11px] font-bold text-[var(--text-primary)] hover:border-[var(--accent-warn)]"
+          >
+            <Download className="h-3.5 w-3.5 text-[var(--accent-warn)]" />
+            Talleres
+          </a>
+          <a
+            href="/docs/Cronograma-Completo-CriptoConferencia-2026.pdf"
+            download="Cronograma-Completo-CriptoConferencia-2026.pdf"
+            className="brutal-btn inline-flex h-8 items-center gap-1.5 bg-[var(--accent-primary)] px-3 text-[11px] font-extrabold text-[var(--accent-primary-fg)]"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Completo (Todo)
+          </a>
+          <a
+            href={`/cronograma/imprimir?scope=${track === 'staff' ? 'all' : track}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Abrir versión en vivo desde la base de datos lista para imprimir o guardar PDF"
+            className="brutal-btn inline-flex h-8 items-center gap-1 bg-[var(--bg-surface)] px-2.5 text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          >
+            <Printer className="h-3.5 w-3.5" />
+            En vivo
+          </a>
+        </div>
       </div>
 
       {/* Recordatorio contextual para Talleres */}

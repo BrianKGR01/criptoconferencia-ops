@@ -8,7 +8,7 @@ const upsertEntrySchema = z.object({
   email: emailSchema,
   fullName: z.string().trim().max(100).optional().default(''),
   assignedRole: z.enum(['admin', 'capitan', 'voluntario', 'marketing']).optional().default('voluntario'),
-  assignedZoneId: z.string().regex(/^Z[1-8]$/).nullable().optional().default(null),
+  assignedZoneId: z.string().regex(/^Z[0-8]$/).nullable().optional().default(null),
   shift: z.enum(['AM', 'PM', 'Jornada', 'Pico']).optional().default('Jornada'),
   isCaptain: z.boolean().optional().default(false),
   isTicketegTrained: z.boolean().optional().default(false),
@@ -26,7 +26,7 @@ const upsertEntrySchema = z.object({
 
 const bulkImportSchema = z.object({
   bulkText: z.string().min(3),
-  defaultZoneId: z.string().regex(/^Z[1-8]$/).nullable().optional().default(null),
+  defaultZoneId: z.string().regex(/^Z[0-8]$/).nullable().optional().default(null),
   defaultRole: z.enum(['admin', 'capitan', 'voluntario', 'marketing']).optional().default('voluntario'),
 });
 

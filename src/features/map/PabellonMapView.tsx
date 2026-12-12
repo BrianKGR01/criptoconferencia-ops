@@ -35,17 +35,20 @@ export function PabellonMapView({
   onClearFocus,
 }: PabellonMapViewProps) {
   const { me, zones, profiles, alerts, settings } = useOps();
-  const [manualZoneId, setManualZoneId] = useState<string>(me.zone_id || 'Z1');
+  const mapZones = useMemo(() => zones.filter((z) => z.id !== 'Z0'), [zones]);
+  const [manualZoneId, setManualZoneId] = useState<string>(
+    me.zone_id && me.zone_id !== 'Z0' ? me.zone_id : 'Z1'
+  );
   const [showGoogleEmbed, setShowGoogleEmbed] = useState(false);
 
-  const selectedZoneId = focusZoneId || manualZoneId;
+  const selectedZoneId = focusZoneId && focusZoneId !== 'Z0' ? focusZoneId : manualZoneId;
 
   const focusedAlert = useMemo(
     () => (focusAlertId ? alerts.find((a) => a.id === focusAlertId) ?? null : null),
     [alerts, focusAlertId]
   );
 
-  const selectedZone = zones.find((z) => z.id === selectedZoneId) ?? zones[0] ?? null;
+  const selectedZone = mapZones.find((z) => z.id === selectedZoneId) ?? mapZones[0] ?? null;
 
   const selectedStaff = useMemo(
     () => profiles.filter((p) => p.zone_id === selectedZone?.id),
@@ -150,9 +153,9 @@ export function PabellonMapView({
         </div>
       )}
 
-      {/* 2. Selector rápido horizontal de las 8 áreas (tabs limpias sin cajas pesadas) */}
+      {/* 2. Selector rápido horizontal de las 8 áreas físicas (Z1–Z8) */}
       <div className="flex gap-1 overflow-x-auto border-b border-[var(--border-subtle)] pb-2">
-        {zones.map((z) => {
+        {mapZones.map((z) => {
           const isSel = selectedZone?.id === z.id;
           const isMe = me.zone_id === z.id;
           return (
@@ -182,7 +185,7 @@ export function PabellonMapView({
         <div className="lg:col-span-7">
           <PabellonMapCanvas
             key={focusedAlert ? `focus-${focusedAlert.id}` : 'main-map'}
-            zones={zones}
+            zones={mapZones}
             profiles={profiles}
             alerts={alerts}
             myZoneId={me.zone_id}

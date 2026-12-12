@@ -6,6 +6,7 @@ import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 const toggleSchema = z.object({
   taskTemplateId: z.string().uuid(),
   completed: z.boolean(),
+  targetUserId: z.string().uuid().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -24,15 +25,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Tarea inválida.' }, { status: 400 });
   }
 
+  const { taskTemplateId, completed, targetUserId } = parsed.data;
+  if (targetUserId && targetUserId !== actor.id && actor.role !== 'admin') {
+    return NextResponse.json({ error: 'Solo administradores pueden marcar tareas de otro voluntario.' }, { status: 403 });
+  }
+
+  const effectiveUserId = targetUserId ?? actor.id;
   const admin = createAdminSupabaseClient();
-  const { taskTemplateId, completed } = parsed.data;
 
   if (completed) {
     const { data, error } = await admin
       .from('task_completions')
       .upsert(
         {
-          user_id: actor.id,
+          user_id: effectiveUserId,
           task_template_id: taskTemplateId,
           completed_at: new Date().toISOString(),
         },
@@ -47,7 +53,7 @@ export async function POST(req: NextRequest) {
     const { error } = await admin
       .from('task_completions')
       .delete()
-      .eq('user_id', actor.id)
+      .eq('user_id', effectiveUserId)
       .eq('task_template_id', taskTemplateId);
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
