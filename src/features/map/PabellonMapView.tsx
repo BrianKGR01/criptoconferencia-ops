@@ -72,23 +72,23 @@ export function PabellonMapView({
 
   return (
     <div className="space-y-4">
-      {/* 1. Ubicación oficial Google Maps (compacta, sin caja pesada) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-        <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--accent-warn)]/15 text-[var(--accent-warn)]">
+      {/* 1. Ubicación oficial Google Maps (compacta en móvil) */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--border-subtle)] pb-3 sm:gap-3 sm:pb-4">
+        <div className="flex min-w-0 items-start gap-2.5 sm:gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[var(--accent-warn)]/15 text-[var(--accent-warn)] sm:h-9 sm:w-9">
             <Navigation className="h-4 w-4" />
           </div>
-          <div>
-            <h1 className="font-display text-lg font-bold text-[var(--text-primary)]">
+          <div className="min-w-0">
+            <h1 className="font-display text-base font-bold text-[var(--text-primary)] sm:text-lg">
               Pabellón Brasil — Fexpocruz
             </h1>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Av. Roca y Coronado · Santa Cruz de la Sierra · Ingreso Sur (Plan A: Boleterías / Plan B: Puerta Pabellón)
+            <p className="text-[11px] text-[var(--text-secondary)] sm:text-xs">
+              Av. Roca y Coronado · Santa Cruz · Ingreso Sur (Acreditación derecha)
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto sm:gap-2">
           <a
             href={FEXPOCRUZ_MAPS_URL}
             target="_blank"
@@ -193,7 +193,7 @@ export function PabellonMapView({
             onSelectZone={handleSelectZone}
             mode={focusedAlert ? 'focus' : 'view'}
             focusAlert={focusedAlert}
-            heightClassName="h-[540px] lg:h-[650px]"
+            heightClassName="h-[430px] sm:h-[540px] lg:h-[650px]"
           />
         </div>
 

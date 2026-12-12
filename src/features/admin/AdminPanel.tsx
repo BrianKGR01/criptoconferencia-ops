@@ -406,38 +406,38 @@ export function AdminPanel() {
     <div className="space-y-5">
       {/* Header Admin + 4 Sub-tabs grandes incluyendo EDITAR CONTENIDO */}
       <section className="brutal-box overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--border-ink)] bg-[var(--bg-elevated)] p-4">
-          <div>
-            <div className="font-mono-num flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[var(--accent-warn)]">
-              <Shield className="h-3.5 w-3.5" />
-              CENTRO DE CONTROL · ADMINISTRACIÓN
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b-2 border-[var(--border-ink)] bg-[var(--bg-elevated)] p-3 sm:gap-3 sm:p-4">
+          <div className="min-w-0">
+            <div className="font-mono-num flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[var(--accent-warn)] sm:text-[11px]">
+              <Shield className="h-3.5 w-3.5 shrink-0" />
+              CENTRO DE CONTROL · ADMIN
             </div>
-            <h1 className="font-display mt-0.5 text-xl font-extrabold uppercase text-[var(--text-primary)]">
+            <h1 className="font-display mt-0.5 text-lg font-extrabold uppercase text-[var(--text-primary)] sm:text-xl">
               Panel Operativo de Coordinación
             </h1>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
             <button
               type="button"
               onClick={() => setSubTab('contenido')}
-              className="brutal-btn inline-flex min-h-10 items-center gap-1.5 bg-[var(--accent-warn)] px-4 text-xs font-black uppercase text-[var(--accent-warn-fg)] cursor-pointer"
+              className="brutal-btn inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 bg-[var(--accent-warn)] px-3 text-[11px] font-black uppercase text-[var(--accent-warn-fg)] sm:min-h-10 sm:flex-initial sm:px-4 sm:text-xs cursor-pointer"
             >
-              <Pencil className="h-3.5 w-3.5" />
-              Editar Contenido y Fotos
+              <Pencil className="h-3.5 w-3.5 shrink-0" />
+              Editar Contenido
             </button>
             <button
               type="button"
               onClick={() => void refreshAll()}
-              className="brutal-btn inline-flex min-h-10 items-center gap-1.5 bg-[var(--bg-surface)] px-3 text-xs font-extrabold uppercase text-[var(--text-primary)] cursor-pointer"
+              className="brutal-btn inline-flex min-h-9 items-center justify-center gap-1.5 bg-[var(--bg-surface)] px-3 text-[11px] font-extrabold uppercase text-[var(--text-primary)] sm:min-h-10 sm:text-xs cursor-pointer"
             >
-              <RefreshCw className="h-3.5 w-3.5" />
+              <RefreshCw className="h-3.5 w-3.5 shrink-0" />
               Sincronizar
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 bg-[var(--bg-canvas)] p-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-1.5 bg-[var(--bg-canvas)] p-2 sm:grid-cols-4 sm:gap-2">
           {[
             { id: 'operativo' as const, label: 'Equipo y Turnos', icon: Users },
             { id: 'contenido' as const, label: 'Editar Contenido', icon: Pencil },
@@ -684,15 +684,15 @@ export function AdminPanel() {
                     key={p.id}
                     className={`p-3.5 ${checked ? 'bg-[var(--bg-elevated)]' : 'bg-[var(--bg-surface)]'}`}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <label className="flex items-center gap-3 cursor-pointer">
+                    <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                      <label className="flex min-w-0 items-start gap-2.5 sm:items-center sm:gap-3 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleSelect(p.id)}
-                          className="h-4 w-4 accent-[var(--accent-primary)]"
+                          className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent-primary)] sm:mt-0"
                         />
-                        <div>
+                        <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span className="text-sm font-extrabold text-[var(--text-primary)]">
                               @{p.nickname || p.full_name}

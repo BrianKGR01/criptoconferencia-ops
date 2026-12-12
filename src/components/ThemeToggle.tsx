@@ -43,7 +43,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={label}
       title={label}
-      className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] cursor-pointer"
+      className="inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] sm:h-9 sm:w-auto sm:px-2.5 cursor-pointer"
     >
       {theme === 'dark' ? (
         <Sun className="h-4 w-4 text-[var(--accent-warn)]" />

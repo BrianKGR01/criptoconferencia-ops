@@ -508,44 +508,47 @@ export function MyRoleView() {
 
       {/* COLUMNA DERECHA (8 cols): CHECKLIST PROPIO + SUPERVISIÓN DESPLEGABLE POR ÁREA Y VOLUNTARIO */}
       <div className="space-y-4 lg:col-span-8">
-        {/* Selector de vistas para Admin (3 vistas) o Capitán (2 vistas) */}
+        {/* Selector de vistas para Admin (3 vistas) o Capitán (2 vistas) — etiquetas cortas en móvil */}
         {(isAdmin || isCaptain) && (
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setControlTab('mine')}
-              className={`brutal-btn flex min-h-11 items-center justify-center gap-1.5 px-2 text-xs font-extrabold uppercase cursor-pointer ${
+              className={`brutal-btn flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 overflow-hidden px-1.5 py-2 text-[11px] font-extrabold uppercase sm:flex-row sm:gap-1.5 sm:px-2.5 sm:text-xs cursor-pointer ${
                 controlTab === 'mine'
                   ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
                   : 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
               }`}
             >
               <CheckSquare className="h-4 w-4 shrink-0" />
-              <span className="truncate">Mis Tareas ({effectiveZoneId || 'Z0'})</span>
+              <span className="max-w-full truncate sm:hidden">Mis Tareas</span>
+              <span className="hidden truncate sm:inline">Mis Tareas ({effectiveZoneId || 'Z0'})</span>
             </button>
             <button
               type="button"
               onClick={() => setControlTab('by_area')}
-              className={`brutal-btn flex min-h-11 items-center justify-center gap-1.5 px-2 text-xs font-extrabold uppercase cursor-pointer ${
+              className={`brutal-btn flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 overflow-hidden px-1.5 py-2 text-[11px] font-extrabold uppercase sm:flex-row sm:gap-1.5 sm:px-2.5 sm:text-xs cursor-pointer ${
                 controlTab === 'by_area'
                   ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
                   : 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
               }`}
             >
               <Layers className="h-4 w-4 shrink-0" />
-              <span className="truncate">{isAdmin ? 'Por Área (Z0–Z8)' : `Avance ${effectiveZoneId}`}</span>
+              <span className="max-w-full truncate sm:hidden">{isAdmin ? 'Por Área' : effectiveZoneId}</span>
+              <span className="hidden truncate sm:inline">{isAdmin ? 'Por Área (Z0–Z8)' : `Avance ${effectiveZoneId}`}</span>
             </button>
             <button
               type="button"
               onClick={() => setControlTab('by_volunteer')}
-              className={`brutal-btn flex min-h-11 items-center justify-center gap-1.5 px-2 text-xs font-extrabold uppercase cursor-pointer ${
+              className={`brutal-btn flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 overflow-hidden px-1.5 py-2 text-[11px] font-extrabold uppercase sm:flex-row sm:gap-1.5 sm:px-2.5 sm:text-xs cursor-pointer ${
                 controlTab === 'by_volunteer'
                   ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
                   : 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
               }`}
             >
               <UserCheck className="h-4 w-4 shrink-0" />
-              <span className="truncate">Por Voluntario ({supervisedVolunteers.length})</span>
+              <span className="max-w-full truncate sm:hidden">Equipo ({supervisedVolunteers.length})</span>
+              <span className="hidden truncate sm:inline">Por Voluntario ({supervisedVolunteers.length})</span>
             </button>
           </div>
         )}
@@ -677,34 +680,34 @@ export function MyRoleView() {
                       <button
                         type="button"
                         onClick={() => toggleAreaOpen(zone.id)}
-                        className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-[var(--bg-elevated)] cursor-pointer"
+                        className="flex w-full items-center justify-between gap-2 px-3 py-3 text-left transition hover:bg-[var(--bg-elevated)] sm:gap-3 sm:px-4 sm:py-3.5 cursor-pointer"
                       >
-                        <div className="flex min-w-0 items-center gap-2.5">
+                        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
                           {isOpen ? (
                             <ChevronDown className="h-4 w-4 shrink-0 text-[var(--accent-live)]" />
                           ) : (
                             <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
                           )}
                           <span
-                            className="font-mono-num shrink-0 rounded px-2 py-0.5 text-xs font-black text-[#090F24]"
+                            className="font-mono-num shrink-0 rounded px-1.5 py-0.5 text-[11px] font-black text-[#090F24] sm:px-2 sm:text-xs"
                             style={{ backgroundColor: zone.color_hex }}
                           >
                             {zone.id}
                           </span>
-                          <div className="min-w-0">
-                            <div className="truncate font-display text-sm font-extrabold uppercase text-[var(--text-primary)]">
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate font-display text-xs font-extrabold uppercase text-[var(--text-primary)] sm:text-sm">
                               {zone.name}
                             </div>
-                            <div className="text-[11px] text-[var(--text-secondary)]">
-                              {captain ? `Capitán: @${captain.nickname || captain.full_name}` : 'Sin capitán designado'}
+                            <div className="truncate text-[11px] text-[var(--text-secondary)]">
+                              {captain ? `Cap: @${captain.nickname || captain.full_name}` : 'Sin capitán'}
                               {' · '}
-                              {insideCount}/{staff.length} en sede
+                              {insideCount}/{staff.length} sede
                             </div>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-3">
-                          <div className="w-24">
+                        <div className="flex shrink-0 items-center">
+                          <div className="w-16 sm:w-24">
                             <div className="flex justify-between font-mono-num text-[10px] font-bold">
                               <span className="text-[var(--text-muted)]">
                                 {totalDone}/{totalPossible}
@@ -901,9 +904,9 @@ export function MyRoleView() {
                       <button
                         type="button"
                         onClick={() => toggleVolOpen(p.id)}
-                        className="flex w-full flex-wrap items-center justify-between gap-2 px-4 py-3 text-left transition hover:bg-[var(--bg-elevated)] cursor-pointer"
+                        className="flex w-full items-center justify-between gap-2 px-3 py-3 text-left transition hover:bg-[var(--bg-elevated)] sm:px-4 cursor-pointer"
                       >
-                        <div className="flex min-w-0 items-center gap-2.5">
+                        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
                           {isOpen ? (
                             <ChevronDown className="h-4 w-4 shrink-0 text-[var(--accent-live)]" />
                           ) : (
@@ -914,33 +917,30 @@ export function MyRoleView() {
                             style={{ backgroundColor: st.colorVar }}
                             title={st.label}
                           />
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="text-sm font-extrabold text-[var(--text-primary)]">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-1">
+                              <span className="truncate text-xs font-extrabold text-[var(--text-primary)] sm:text-sm">
                                 {p.full_name}
-                              </span>
-                              <span className="font-mono-num text-[11px] text-[var(--text-muted)]">
-                                @{p.nickname || 'sin_nick'}
                               </span>
                               <span className="font-mono-num rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[10px] font-extrabold text-[var(--text-primary)]">
                                 {p.zone_id || 'Z0'} · {p.shift}
                               </span>
                               {p.is_captain && (
                                 <span className="font-mono-num rounded bg-[var(--accent-warn)]/20 px-1.5 py-0.5 text-[10px] font-black text-[var(--accent-warn)]">
-                                  ★ CAPITÁN
+                                  ★ CAP
                                 </span>
                               )}
                             </div>
-                            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-secondary)]">
-                              <span>{st.label}</span>
-                              {p.lunch_batch && <span>· {p.lunch_batch}</span>}
-                              {p.diet_note && <span>· Dieta: {p.diet_note}</span>}
+                            <div className="mt-0.5 truncate text-[11px] text-[var(--text-secondary)]">
+                              {st.shortLabel}
+                              {p.lunch_batch ? ` · ${p.lunch_batch}` : ''}
+                              {p.diet_note ? ` · ${p.diet_note}` : ''}
                             </div>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-20">
+                        <div className="flex shrink-0 items-center">
+                          <div className="w-14 sm:w-20">
                             <div className="flex justify-between font-mono-num text-[10px] font-bold">
                               <span className="text-[var(--text-muted)]">
                                 {done}/{total}

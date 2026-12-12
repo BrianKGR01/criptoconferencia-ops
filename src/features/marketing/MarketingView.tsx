@@ -51,19 +51,19 @@ export function MarketingView() {
     <div className="space-y-5">
       {/* Encabezado Estratégico */}
       <section className="brutal-box overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--border-ink)] bg-[var(--zone-z6)] px-4 py-2 text-[#090F24]">
-          <span className="font-mono-num text-xs font-black uppercase">
-            PLAYBOOK DE MARKETING · 5 DINÁMICAS OBLIGATORIAS
+        <div className="flex flex-wrap items-center justify-between gap-1.5 border-b-2 border-[var(--border-ink)] bg-[var(--zone-z6)] px-3 py-2 text-[#090F24] sm:gap-2 sm:px-4">
+          <span className="font-mono-num text-[11px] font-black uppercase sm:text-xs">
+            PLAYBOOK DE MARKETING · 5 DINÁMICAS
           </span>
           <span className="font-mono-num border border-[#090F24] bg-white px-2 py-0.5 text-[10px] font-extrabold uppercase">
             SORTEO 18:30 · 2 JADE + 2 TREZOR
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 sm:gap-4 sm:p-5">
           <div className="max-w-2xl">
-            <h1 className="font-display text-xl font-extrabold uppercase text-[var(--text-primary)]">
-              Impulsar Posts, Reels, X e Historias (NO solo historias)
+            <h1 className="font-display text-base font-extrabold uppercase text-[var(--text-primary)] sm:text-xl">
+              Impulsar Posts, Reels, X e Historias
             </h1>
             <p className="mt-1 text-xs text-[var(--text-secondary)]">
               Historia etiquetando <strong>@cripto_conf + @criptoPP1</strong> = <strong>1x ticket</strong> ·{' '}

@@ -176,24 +176,24 @@ export function AppShell() {
       </aside>
 
       {/* Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden">
         <div className="summit-bar lg:hidden" />
 
-        {/* Top Bar limpia y minimalista */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-3 backdrop-blur sm:px-5">
-          <div className="flex min-w-0 items-center gap-2">
+        {/* Top Bar limpia y minimalista — cero solapamiento en móviles 320px–430px */}
+        <header className="sticky top-0 z-30 flex h-13 items-center justify-between gap-1.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-2.5 backdrop-blur sm:h-14 sm:gap-2 sm:px-5">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden sm:gap-2">
             <div className="shrink-0 lg:hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logos/isotipo-dark.png"
                 alt="Logo"
-                className="logo-for-dark h-7 w-auto"
+                className="logo-for-dark h-6 w-auto sm:h-7"
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logos/isotipo-light.png"
                 alt="Logo"
-                className="logo-for-light h-7 w-auto"
+                className="logo-for-light h-6 w-auto sm:h-7"
               />
             </div>
 
@@ -201,13 +201,16 @@ export function AppShell() {
               type="button"
               onClick={() => setPresenceOpen(true)}
               aria-label="Cambiar mi estado de presencia"
-              className="inline-flex h-9 max-w-[185px] items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] sm:max-w-none cursor-pointer"
+              className="inline-flex h-8 min-w-0 max-w-full items-center gap-1.5 overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-[11px] font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] sm:h-9 sm:gap-2 sm:px-3 sm:text-xs cursor-pointer"
             >
               <span
                 className="inline-block h-2 w-2 shrink-0 rounded-full"
                 style={{ backgroundColor: presence.colorVar }}
               />
-              <span className="truncate">
+              <span className="truncate sm:hidden">
+                {me.presence_status === 'sin_llegar' ? 'Check-in' : presence.shortLabel}
+              </span>
+              <span className="hidden truncate sm:inline">
                 {me.presence_status === 'sin_llegar' ? 'Sin llegar · Check-in' : presence.shortLabel}
               </span>
             </button>
@@ -235,19 +238,19 @@ export function AppShell() {
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
             {me.role === 'admin' && (
               <button
                 type="button"
                 onClick={() => setActiveTab('admin')}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-xs font-semibold lg:hidden cursor-pointer ${
+                className={`inline-flex h-8 items-center gap-1 rounded-md px-2 text-[11px] font-bold lg:hidden sm:h-9 sm:gap-1.5 sm:px-3 sm:text-xs cursor-pointer ${
                   activeTab === 'admin'
                     ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
                     : 'bg-[var(--accent-warn)] text-[var(--accent-warn-fg)]'
                 }`}
               >
-                <Shield className="h-3.5 w-3.5" />
-                Admin
+                <Shield className="h-3.5 w-3.5 shrink-0" />
+                <span>Admin</span>
               </button>
             )}
 
@@ -266,12 +269,12 @@ export function AppShell() {
               onClick={() => setAlertsOpen(true)}
               aria-label="Abrir centro de alertas"
               title="Alertas e incidentes"
-              className="relative inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] cursor-pointer"
+              className="relative inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] sm:h-9 sm:w-auto sm:px-2.5 cursor-pointer"
             >
-              <Bell className="h-4 w-4" />
+              <Bell className="h-4 w-4 shrink-0" />
               <span className="hidden md:inline">Alertas</span>
               {openAlertsCount > 0 && (
-                <span className="font-mono-num flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--status-danger)] px-1.5 text-[10px] font-bold text-white">
+                <span className="font-mono-num absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--status-danger)] px-1 text-[9px] font-bold text-white sm:static sm:h-5 sm:min-w-5 sm:px-1.5 sm:text-[10px]">
                   {openAlertsCount}
                 </span>
               )}
@@ -285,16 +288,16 @@ export function AppShell() {
               disabled={loggingOut}
               aria-label="Cerrar sesión"
               title="Cerrar sesión"
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-2.5 text-xs font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--status-danger)]/10 hover:text-[var(--status-danger)] cursor-pointer"
+              className="inline-flex h-8 w-8 items-center justify-center gap-1.5 rounded-md text-xs font-semibold text-[var(--text-secondary)] transition hover:bg-[var(--status-danger)]/10 hover:text-[var(--status-danger)] sm:h-9 sm:w-auto sm:px-2.5 cursor-pointer"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-4 w-4 shrink-0" />
               <span className="hidden xl:inline">Salir</span>
             </button>
           </div>
         </header>
 
         {/* Contenido Principal: ancho real de centro de comando en Desktop (max-w-7xl) */}
-        <main className="mx-auto w-full max-w-7xl flex-1 space-y-5 px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:pb-10">
+        <main className="mx-auto w-full max-w-7xl flex-1 space-y-4 px-3 pb-28 pt-3.5 sm:space-y-5 sm:px-6 sm:pt-5 lg:px-8 lg:pb-10">
           {/* Banners compactos SOLO cuando hay alertas urgentes o reasignaciones reales */}
           <LiveAlertAndReassignmentBanners
             onOpenAlertsDrawer={() => setAlertsOpen(true)}

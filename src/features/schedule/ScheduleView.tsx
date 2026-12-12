@@ -20,10 +20,15 @@ import { useOps } from '@/features/ops/OpsProvider';
 import { computeActiveAndNext, formatHm, getBoliviaClock } from '@/lib/time/bolivia';
 import type { ScheduleItem, ScheduleTrack } from '@/lib/types/ops';
 
-const TRACK_TABS: Array<{ id: ScheduleTrack; label: string; icon: typeof CalendarClock }> = [
-  { id: 'staff', label: 'Operativo Staff', icon: CalendarClock },
-  { id: 'main_stage', label: 'Charlas (Principal)', icon: Megaphone },
-  { id: 'workshops', label: 'Talleres (260)', icon: Wrench },
+const TRACK_TABS: Array<{
+  id: ScheduleTrack;
+  label: string;
+  mobileLabel: string;
+  icon: typeof CalendarClock;
+}> = [
+  { id: 'staff', label: 'Operativo Staff', mobileLabel: 'Staff', icon: CalendarClock },
+  { id: 'main_stage', label: 'Charlas (Principal)', mobileLabel: 'Charlas', icon: Megaphone },
+  { id: 'workshops', label: 'Talleres (260)', mobileLabel: 'Talleres', icon: Wrench },
 ];
 
 export function ScheduleView({
@@ -55,8 +60,8 @@ export function ScheduleView({
     <div className="space-y-5">
       {/* Encabezado EN VIVO + Tabs en layout editorial de 2 columnas en Desktop */}
       <section className="brutal-box overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--border-ink)] bg-[var(--bg-elevated)] px-4 py-2.5">
-          <span className="brutal-stamp inline-flex items-center gap-1.5 bg-[var(--accent-primary)] px-2.5 py-0.5 text-[11px] font-extrabold uppercase text-[var(--accent-primary-fg)]">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 border-b-2 border-[var(--border-ink)] bg-[var(--bg-elevated)] px-3 py-2 sm:px-4 sm:py-2.5">
+          <span className="brutal-stamp inline-flex items-center gap-1.5 bg-[var(--accent-primary)] px-2 py-0.5 text-[10px] font-extrabold uppercase text-[var(--accent-primary-fg)] sm:px-2.5 sm:text-[11px]">
             <span className="live-dot inline-block h-2 w-2 bg-[var(--accent-live)]" />
             {live.statusLabel === 'en_curso'
               ? 'EN CURSO AHORA'
@@ -64,15 +69,15 @@ export function ScheduleView({
                 ? 'PRÓXIMO BLOQUE'
                 : 'JORNADA COMPLETADA'}
           </span>
-          <span className="font-mono-num inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--text-primary)]">
+          <span className="font-mono-num inline-flex items-center gap-1 text-[11px] font-extrabold text-[var(--text-primary)] sm:gap-1.5 sm:text-xs">
             <Clock className="h-3.5 w-3.5 text-[var(--accent-warn)]" />
-            BOLIVIA {clock.timeHm} · {clock.dateIso}
+            {clock.timeHm} · {clock.dateIso}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 divide-y-2 divide-[var(--border-subtle)] lg:grid-cols-12 lg:divide-x-2 lg:divide-y-0">
+        <div className="grid grid-cols-1 divide-y divide-[var(--border-subtle)] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
           {/* Bloque activo/próximo */}
-          <div className="p-4 sm:p-5 lg:col-span-8">
+          <div className="p-3.5 sm:p-5 lg:col-span-8">
             {live.current ? (
               <button
                 type="button"
@@ -130,16 +135,16 @@ export function ScheduleView({
           </div>
 
           {/* Siguiente bloque + acceso rápido */}
-          <div className="flex flex-col justify-between bg-[var(--bg-elevated)] p-4 lg:col-span-4">
-            <div>
-              <div className="font-mono-num text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-                A CONTINUACIÓN
-              </div>
-              {live.current && live.next ? (
+          <div className="flex flex-col justify-between bg-[var(--bg-elevated)] px-3.5 py-3 sm:p-4 lg:col-span-4">
+            {live.current && live.next ? (
+              <div>
+                <div className="font-mono-num text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+                  A CONTINUACIÓN
+                </div>
                 <button
                   type="button"
                   onClick={() => setSelectedItem(live.next)}
-                  className="mt-1.5 text-left cursor-pointer"
+                  className="mt-1 text-left cursor-pointer"
                 >
                   <div className="font-mono-num text-xs font-extrabold text-[var(--accent-live)]">
                     {formatHm(live.next.start_time)} – {formatHm(live.next.end_time)}
@@ -148,22 +153,22 @@ export function ScheduleView({
                     {live.next.title}
                   </div>
                 </button>
-              ) : (
-                <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                  Toca cualquier bloque de la línea de tiempo abajo para ver detalle y fotos.
-                </p>
-              )}
-            </div>
-            <div className="mt-3 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2 text-[11px] font-bold text-[var(--text-muted)]">
+              </div>
+            ) : (
+              <p className="hidden text-xs text-[var(--text-secondary)] lg:block">
+                Toca cualquier bloque de la línea de tiempo abajo para ver detalle y fotos.
+              </p>
+            )}
+            <div className="flex items-center justify-between text-[11px] font-bold text-[var(--text-muted)] lg:mt-3 lg:border-t lg:border-[var(--border-subtle)] lg:pt-2">
               <span>{trackItems.length} bloques programados</span>
-              <span>Clic = ver ficha</span>
+              <span>Toca un bloque para detalle</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Selector de 3 Pistas */}
-      <div className="grid grid-cols-3 gap-2">
+      {/* Selector de 3 Pistas — etiquetas cortas limpias en móvil, completas en sm+ */}
+      <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
         {TRACK_TABS.map((t) => {
           const Icon = t.icon;
           const active = track === t.id;
@@ -172,61 +177,62 @@ export function ScheduleView({
               key={t.id}
               type="button"
               onClick={() => onTrackChange(t.id)}
-              className={`brutal-btn flex min-h-11 flex-col items-center justify-center gap-1 px-2 py-2 text-[11px] font-extrabold uppercase sm:flex-row sm:gap-2 sm:text-xs cursor-pointer ${
+              className={`brutal-btn flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 overflow-hidden px-1.5 py-2 text-[11px] font-extrabold uppercase sm:flex-row sm:gap-2 sm:px-3 sm:text-xs cursor-pointer ${
                 active
                   ? 'bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]'
                   : 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{t.label}</span>
+              <span className="max-w-full truncate sm:hidden">{t.mobileLabel}</span>
+              <span className="hidden truncate sm:inline">{t.label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Barra oficial de Descarga de Cronogramas PDF (Diseño Summit) */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-y border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 px-3.5 py-2.5 rounded-[var(--radius-sm)]">
+      {/* Barra oficial de Descarga de Cronogramas PDF (Diseño Summit) — Grid 2x2 simétrico en móvil */}
+      <div className="space-y-2 rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-3 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2.5 sm:space-y-0 sm:px-3.5 sm:py-2.5">
         <div className="flex items-center gap-2 text-xs">
           <FileText className="h-4 w-4 shrink-0 text-[var(--accent-warn)]" />
           <span className="font-bold text-[var(--text-primary)]">
-            Descargar Cronograma Oficial (PDF Summit):
+            Cronograma Oficial (PDF Summit)
           </span>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
           <a
             href="/docs/Cronograma-Charlas-CriptoConferencia-2026.pdf"
             download="Cronograma-Charlas-CriptoConferencia-2026.pdf"
-            className="brutal-btn inline-flex h-8 items-center gap-1.5 bg-[var(--bg-surface)] px-2.5 text-[11px] font-bold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+            className="brutal-btn inline-flex h-9 items-center justify-center gap-1.5 bg-[var(--bg-surface)] px-2.5 text-[11px] font-bold text-[var(--text-primary)] hover:border-[var(--accent-primary)] sm:h-8"
           >
-            <Download className="h-3.5 w-3.5 text-[var(--accent-live)]" />
-            Charlas
+            <Download className="h-3.5 w-3.5 shrink-0 text-[var(--accent-live)]" />
+            <span className="truncate">Charlas PDF</span>
           </a>
           <a
             href="/docs/Cronograma-Talleres-CriptoConferencia-2026.pdf"
             download="Cronograma-Talleres-CriptoConferencia-2026.pdf"
-            className="brutal-btn inline-flex h-8 items-center gap-1.5 bg-[var(--bg-surface)] px-2.5 text-[11px] font-bold text-[var(--text-primary)] hover:border-[var(--accent-warn)]"
+            className="brutal-btn inline-flex h-9 items-center justify-center gap-1.5 bg-[var(--bg-surface)] px-2.5 text-[11px] font-bold text-[var(--text-primary)] hover:border-[var(--accent-warn)] sm:h-8"
           >
-            <Download className="h-3.5 w-3.5 text-[var(--accent-warn)]" />
-            Talleres
+            <Download className="h-3.5 w-3.5 shrink-0 text-[var(--accent-warn)]" />
+            <span className="truncate">Talleres PDF</span>
           </a>
           <a
             href="/docs/Cronograma-Completo-CriptoConferencia-2026.pdf"
             download="Cronograma-Completo-CriptoConferencia-2026.pdf"
-            className="brutal-btn inline-flex h-8 items-center gap-1.5 bg-[var(--accent-primary)] px-3 text-[11px] font-extrabold text-[var(--accent-primary-fg)]"
+            className="brutal-btn inline-flex h-9 items-center justify-center gap-1.5 bg-[var(--accent-primary)] px-2.5 text-[11px] font-extrabold text-[var(--accent-primary-fg)] sm:h-8 sm:px-3"
           >
-            <Download className="h-3.5 w-3.5" />
-            Completo (Todo)
+            <Download className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Completo</span>
           </a>
           <a
             href={`/cronograma/imprimir?scope=${track === 'staff' ? 'all' : track}`}
             target="_blank"
             rel="noopener noreferrer"
             title="Abrir versión en vivo desde la base de datos lista para imprimir o guardar PDF"
-            className="brutal-btn inline-flex h-8 items-center gap-1 bg-[var(--bg-surface)] px-2.5 text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="brutal-btn inline-flex h-9 items-center justify-center gap-1.5 bg-[var(--bg-surface)] px-2.5 text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] sm:h-8"
           >
-            <Printer className="h-3.5 w-3.5" />
-            En vivo
+            <Printer className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">En vivo</span>
           </a>
         </div>
       </div>
@@ -262,8 +268,8 @@ export function ScheduleView({
                     isCurrent ? 'bg-[var(--bg-elevated)]' : 'bg-[var(--bg-surface)]'
                   }`}
                 >
-                  {/* Columna izquierda: Riel vertical + Hora */}
-                  <div className="relative flex w-24 shrink-0 flex-col justify-center border-r-2 border-[var(--border-subtle)] px-3 py-3.5 sm:w-32 sm:px-4">
+                  {/* Columna izquierda: Riel vertical + Hora (compacta en móvil) */}
+                  <div className="relative flex w-[70px] shrink-0 flex-col justify-center border-r-2 border-[var(--border-subtle)] px-2 py-3 sm:w-32 sm:px-4 sm:py-3.5">
                     {/* Nodo del riel */}
                     <span
                       className={`absolute -right-[7px] top-1/2 h-3 w-3 -translate-y-1/2 border-2 border-[var(--border-ink)] ${
@@ -288,7 +294,7 @@ export function ScheduleView({
                   </div>
 
                   {/* Columna derecha: Contenido editorial limpio */}
-                  <div className="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3.5">
+                  <div className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-4 sm:py-3.5">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
                         {isCurrent && (
