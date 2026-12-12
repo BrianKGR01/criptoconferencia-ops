@@ -321,7 +321,7 @@ export function PabellonMapView({
                       onClick={() => onJumpToTab('ahora', 'workshops')}
                       className="brutal-btn inline-flex h-9 items-center gap-1 bg-[var(--accent-warn)] px-3 text-xs font-semibold text-[var(--accent-warn-fg)] cursor-pointer"
                     >
-                      Ver Talleres (~250) <ArrowRight className="h-3.5 w-3.5" />
+                      Ver Talleres (260) <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   )}
                   {selectedZone.id === 'Z6' && (

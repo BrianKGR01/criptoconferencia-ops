@@ -320,7 +320,7 @@ export function AdminContentEditor({
               >
                 <option value="staff">Operativo Staff</option>
                 <option value="main_stage">Charlas (Principal)</option>
-                <option value="workshops">Talleres (~250)</option>
+                <option value="workshops">Talleres (260)</option>
               </select>
               <input
                 type="text"

@@ -20,7 +20,7 @@ import type { ScheduleItem, ScheduleTrack } from '@/lib/types/ops';
 const TRACK_TABS: Array<{ id: ScheduleTrack; label: string; icon: typeof CalendarClock }> = [
   { id: 'staff', label: 'Operativo Staff', icon: CalendarClock },
   { id: 'main_stage', label: 'Charlas (Principal)', icon: Megaphone },
-  { id: 'workshops', label: 'Talleres (~250)', icon: Wrench },
+  { id: 'workshops', label: 'Talleres (260)', icon: Wrench },
 ];
 
 export function ScheduleView({
@@ -189,7 +189,7 @@ export function ScheduleView({
             Z3 CONTROL
           </span>
           <span>
-            Puerta única estricta: acceso <strong>solo con Gafete de Talleres o Manilla VIP</strong> (~250 sillas).
+            Puerta única estricta: acceso <strong>solo con Gafete de Talleres o Manilla VIP</strong> (260 sillas: 120 + 140).
           </span>
         </div>
       )}

@@ -128,7 +128,7 @@ test.describe('Hitos 2–5: Flujo Operativo Completo E2E (Mobile 390x844)', () =
     await page.getByText(/PRIORIDAD SPONSOR/i).first().click();
     await expect(page.getByRole('dialog', { name: /Detalle del bloque/i })).toBeVisible();
     await page.getByRole('button', { name: /Cerrar detalle del bloque/i }).click();
-    await page.getByRole('button', { name: /Talleres \(~250\)/i }).click();
+    await page.getByRole('button', { name: /Talleres \(260\)/i }).click();
     await expect(page.getByText(/Gafete de Talleres o Manilla VIP/i)).toBeVisible();
 
     // 4. Mapa SVG Pabellón Brasil + Bottom Sheet interactivo
